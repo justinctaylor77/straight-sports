@@ -1,12 +1,12 @@
 {
-  "date": "2026-11-15",
+  "date": "2026-11-22",
   "season": 2026,
-  "week": 11,
-  "afterWeek": 11,
-  "title": "Independent Grok Hybrid Top 25 (Week of Nov. 15, 2026, corrected)",
+  "week": 12,
+  "afterWeek": 12,
+  "title": "Grok Hybrid College Football Top 25 (Week of Nov. 22, 2026)",
   "source": "User's weekly Grok automation (Sunday 8:00 AM MT)",
   "method": {
-    "note": "60% résumé points / 40% predictive (avg of current SP+ + FPI ranks). Lowest combined score ranks highest. Tiebreakers: H2H, record, then predictive. No brand overrides.",
+    "note": "60% résumé / 40% predictive: PR = average of current SP+ and FPI ranks; RR from quality wins/losses, undefeated bonus, H2H, etc. Sorted by lowest combined score. No brand overrides.",
     "predictiveWeight": 0.4,
     "resumeWeight": 0.6,
     "overrides": false
@@ -14,236 +14,254 @@
   "ranks": [
     {
       "rank": 1,
-      "team": "Georgia",
-      "record": "9-1",
-      "reason": "Dominant efficiency + résumé. Held #1.",
+      "team": "Utah",
+      "record": "11-0",
+      "reason": "Last undefeated; clinched Big 12 title game; strong efficiency + undefeated résumé bonus",
       "prev": 2,
       "move": 1
     },
     {
       "rank": 2,
-      "team": "Utah",
-      "record": "10-0",
-      "reason": "Undefeated, quality wins over BYU and Arizona. Highest résumé + solid predictive.",
-      "prev": 3,
-      "move": 1
+      "team": "Georgia",
+      "record": "10-1",
+      "reason": "Best predictive (SP+/FPI #1); clinched SEC title game; elite defense and quality wins",
+      "prev": 1,
+      "move": -1
     },
     {
       "rank": 3,
       "team": "Notre Dame",
-      "record": "9-1",
-      "reason": "Strong predictive, big win over Miami.",
-      "prev": 1,
-      "move": -2
+      "record": "10-1",
+      "reason": "Elite predictive (#2); decisive wins including over Miami; independent strength",
+      "prev": 3,
+      "move": 0
     },
     {
       "rank": 4,
-      "team": "UCLA",
-      "record": "10-0",
-      "reason": "Undefeated, solid résumé.",
-      "prev": 4,
-      "move": 0
+      "team": "Miami",
+      "record": "10-1",
+      "reason": "Clinched ACC title game; top-tier SP+ offense; solid résumé",
+      "prev": 5,
+      "move": 1
     },
     {
       "rank": 5,
-      "team": "Miami",
-      "record": "9-1",
-      "reason": "High predictive, one loss.",
-      "prev": 5,
-      "move": 0
+      "team": "Texas",
+      "record": "9-2",
+      "reason": "Surging FPI (#3); efficient recent wins; strong predictive blend",
+      "prev": 8,
+      "move": 3
     },
     {
       "rank": 6,
-      "team": "Indiana",
-      "record": "9-1",
-      "reason": "Strong defense, key wins.",
-      "prev": 7,
-      "move": 1
+      "team": "Wake Forest",
+      "record": "10-1",
+      "reason": "High SP+; dominant ACC run; efficiency + undefeated-in-conference résumé",
+      "prev": 11,
+      "move": 5
     },
     {
       "rank": 7,
       "team": "Alabama",
-      "record": "8-2",
-      "reason": "High SOS, solid predictive.",
-      "prev": 6,
-      "move": -1
-    },
-    {
-      "rank": 8,
-      "team": "Texas",
-      "record": "8-2",
-      "reason": "Competitive losses, quality wins.",
-      "prev": 8,
+      "record": "9-2",
+      "reason": "Balanced predictive (SP+ 6 / FPI 5); consistent SEC results",
+      "prev": 7,
       "move": 0
     },
     {
-      "rank": 9,
+      "rank": 8,
       "team": "Tennessee",
-      "record": "8-2",
-      "reason": "Rising with good results.",
+      "record": "9-2",
+      "reason": "Quality SEC wins (incl. LSU); solid predictive ranks",
+      "prev": 9,
+      "move": 1
+    },
+    {
+      "rank": 9,
+      "team": "Texas Tech",
+      "record": "10-1",
+      "reason": "Strong Big 12 résumé; competitive predictive; title-game contender",
       "prev": 10,
       "move": 1
     },
     {
       "rank": 10,
-      "team": "Texas Tech",
-      "record": "9-1",
-      "reason": "Big 12 contender.",
-      "prev": 11,
-      "move": 1
+      "team": "UCLA",
+      "record": "10-1",
+      "reason": "High SP+ (#12); recent loss drops résumé but efficiency holds",
+      "prev": 4,
+      "move": -6
     },
     {
       "rank": 11,
-      "team": "Wake Forest",
-      "record": "9-1",
-      "reason": "Blowout win over SMU.",
-      "prev": 15,
-      "move": 4
-    },
-    {
-      "rank": 12,
       "team": "BYU",
-      "record": "8-2",
-      "reason": "Competitive, win over Notre Dame earlier.",
-      "prev": 13,
+      "record": "9-2",
+      "reason": "Quality Big 12 wins; solid mid-pack predictive",
+      "prev": 12,
       "move": 1
     },
     {
+      "rank": 12,
+      "team": "Indiana",
+      "record": "9-2",
+      "reason": "Excellent SP+ defense; recent OT loss hurts but still high efficiency",
+      "prev": 6,
+      "move": -6
+    },
+    {
       "rank": 13,
-      "team": "Iowa",
-      "record": "8-2",
-      "reason": "Consistent.",
-      "prev": 19,
-      "move": 6
+      "team": "Oregon",
+      "record": "8-3",
+      "reason": "Strong FPI; recent wins over ranked teams",
+      "prev": 14,
+      "move": 1
     },
     {
       "rank": 14,
-      "team": "Oregon",
-      "record": "7-3",
-      "reason": "Strong predictive.",
-      "prev": 9,
-      "move": -5
+      "team": "Iowa",
+      "record": "9-2",
+      "reason": "Consistent; solid predictive and résumé",
+      "prev": 13,
+      "move": -1
     },
     {
       "rank": 15,
-      "team": "Houston",
-      "record": "7-3",
-      "reason": "Big 12 depth.",
-      "prev": 17,
-      "move": 2
+      "team": "Louisville",
+      "record": "8-3",
+      "reason": "ACC contender; good offensive efficiency",
+      "prev": null,
+      "move": "new"
     },
     {
       "rank": 16,
-      "team": "USC",
-      "record": "7-3",
-      "reason": "Still in mix.",
-      "prev": 18,
-      "move": 2
+      "team": "Arizona",
+      "record": "8-3",
+      "reason": "Big 12 quality; rising résumé",
+      "prev": 20,
+      "move": 4
     },
     {
       "rank": 17,
-      "team": "Boise State",
-      "record": "9-1",
-      "reason": "Group of 5 leader.",
-      "prev": 24,
-      "move": 7
+      "team": "USC",
+      "record": "8-3",
+      "reason": "Big Ten consistency",
+      "prev": 16,
+      "move": -1
     },
     {
       "rank": 18,
-      "team": "Ole Miss",
-      "record": "6-3",
-      "reason": "Competitive.",
-      "prev": 14,
-      "move": -4
+      "team": "Houston",
+      "record": "8-3",
+      "reason": "Big 12 competitiveness",
+      "prev": 15,
+      "move": -3
     },
     {
       "rank": 19,
-      "team": "Kentucky",
-      "record": "7-3",
-      "reason": "Mixed.",
+      "team": "Nebraska",
+      "record": "7-4",
+      "reason": "Upset win over Ohio State boosts résumé",
       "prev": null,
       "move": "new"
     },
     {
       "rank": 20,
-      "team": "Arizona",
-      "record": "7-3",
-      "reason": "Competitive loss to Utah.",
-      "prev": 20,
-      "move": 0
+      "team": "Ole Miss",
+      "record": "7-4",
+      "reason": "SEC depth; solid predictive",
+      "prev": 18,
+      "move": -2
     },
     {
       "rank": 21,
-      "team": "Ohio State",
-      "record": "7-3",
-      "reason": "Falling but still relevant.",
-      "prev": 12,
-      "move": -9
+      "team": "Florida",
+      "record": "7-4",
+      "reason": "Competitive SEC results",
+      "prev": null,
+      "move": "new"
     },
     {
       "rank": 22,
-      "team": "LSU",
-      "record": "6-4",
-      "reason": "High predictive.",
-      "prev": 16,
-      "move": -6
+      "team": "Oklahoma",
+      "record": "7-4",
+      "reason": "Recent win; résumé value",
+      "prev": null,
+      "move": "new"
     },
     {
       "rank": 23,
-      "team": "South Carolina",
-      "record": "6-4",
-      "reason": "Mixed.",
-      "prev": 22,
-      "move": -1
+      "team": "Missouri",
+      "record": "7-4",
+      "reason": "Solid mid-tier",
+      "prev": null,
+      "move": "new"
     },
     {
       "rank": 24,
-      "team": "New Mexico",
-      "record": "8-2",
-      "reason": "Solid G5.",
-      "prev": 25,
-      "move": 1
+      "team": "Boise State",
+      "record": "9-2",
+      "reason": "G5 contender (recent loss); high efficiency relative to peers",
+      "prev": 17,
+      "move": -7
     },
     {
       "rank": 25,
-      "team": "SMU",
-      "record": "7-3",
-      "reason": "ACC contender.",
+      "team": "Liberty",
+      "record": "10-1",
+      "reason": "Strong G5 résumé and efficiency",
       "prev": null,
       "move": "new"
     }
   ],
-  "justMissed": [],
+  "justMissed": [
+    "Ohio State"
+  ],
   "notes": {
-    "risersFallers": null,
-    "apVsGrok": null,
-    "nextWeek": "Utah at TCU, Georgia at South Carolina, UCLA's Big Ten test, Wake Forest road, and Texas Tech/BYU Big 12 games can flip seeds. A Utah loss drops the undefeated boost; a Georgia slip opens the #1. Big 12 chaos especially rearranges the middle.",
-    "cfpOutlook": "Projection: Projected field (byes to top 4): 1 Georgia (SEC champ path), 2 Utah (Big 12), 3 Notre Dame (independent), 4 Miami (ACC), then Alabama, Indiana, Texas, UCLA, Tennessee, Wake Forest, Texas Tech, BYU. Conference champions likely: Big Ten — UCLA or Indiana; SEC — Georgia or Alabama; Big 12 — Utah or Texas Tech; ACC — Miami or Wake Forest; Independent — Notre Dame locked in; G5 — Boise State or New Mexico for the auto-bid. First-round: higher seeds host. Top 4 byes set up Georgia/Utah/ND/Miami as favorites for deep runs."
+    "risersFallers": "Utah tops the hybrid (last undefeated + clinched conference title game + solid SP+/FPI ~10-11) over Georgia despite Georgia’s clear predictive edge. This elevates Big 12 teams more than typical AP/CFP leanings: Utah #1 (vs. projected AP ~2-3), Texas Tech #9, BYU #11. Wake Forest ranks higher here (#6) on efficiency than many human polls. UCLA and Indiana drop on recent losses but hold via predictive strength (especially SP+). No pure brand inflation—Ohio State falls out of the top 25 on four losses despite still-decent predictive numbers.\n\nJust missed: Ohio State (7-4, predictive still top-6 but résumé crushed), Boise State (higher if win holds), Nebraska (upset value), Louisville/Arizona (borderline), and a couple of 9-2/8-3 SEC/Big Ten bubble teams.",
+    "apVsGrok": "Utah tops the hybrid (last undefeated + clinched conference title game + solid SP+/FPI ~10-11) over Georgia despite Georgia’s clear predictive edge. This elevates Big 12 teams more than typical AP/CFP leanings: Utah #1 (vs. projected AP ~2-3), Texas Tech #9, BYU #11. Wake Forest ranks higher here (#6) on efficiency than many human polls. UCLA and Indiana drop on recent losses but hold via predictive strength (especially SP+). No pure brand inflation—Ohio State falls out of the top 25 on four losses despite still-decent predictive numbers.\n\nJust missed: Ohio State (7-4, predictive still top-6 but résumé crushed), Boise State (higher if win holds), Nebraska (upset value), Louisville/Arizona (borderline), and a couple of 9-2/8-3 SEC/Big Ten bubble teams.",
+    "nextWeek": "Rivalry Week (Georgia vs. Georgia Tech, Utah vs. West Virginia, Notre Dame at Syracuse, Texas at Texas A&M, Alabama vs. Auburn, Tennessee at Vanderbilt, UCLA vs. USC, etc.) plus conference title implications. A Georgia or Utah stumble, a Texas A&M upset, or further Big Ten chaos could reshuffle the top 8 and bubble (especially 9-15).",
+    "cfpOutlook": "Projected top 12 (seeds approximate; byes for top 4):\n\n1. Utah (Big 12 champ likely)\n2. Georgia (SEC champ likely)\n3. Notre Dame (independent)\n4. Miami (ACC champ likely)\n5. Texas\n6. Wake Forest\n7. Alabama\n8. Tennessee\n9. Texas Tech\n10. UCLA\n11. BYU\n12. Indiana (or Boise/G5 alternative)\n\nConference outlook:\n\nBig Ten: Chaos after UCLA/Indiana/Ohio State losses; title game likely involves Oregon/Iowa/UCLA survivors. At-large path for 1-2 teams.\nSEC: Georgia clinched title game (likely vs. Alabama or Texas). Multiple at-larges possible.\nBig 12: Utah clinched title game; Texas Tech/BYU strong at-large cases.\nACC: Miami clinched title game (likely vs. Wake Forest).\nIndependents/G5: Notre Dame high; Boise State or another G5 (Liberty) for the auto-bid.\n\nData drawn from current SP+ (Bill Connelly/ESPN, post-Week 11 update), FPI (post-Week 12), results through Nov. 21, and projected human polls/CFP. Rankings are independent and formula-driven."
   },
-  "previous": "2026-11-08",
+  "previous": "2026-11-15",
   "droppedOut": [
     {
-      "team": "Louisville",
+      "team": "Kentucky",
+      "prev": 19
+    },
+    {
+      "team": "Ohio State",
       "prev": 21
     },
     {
-      "team": "Missouri",
+      "team": "LSU",
+      "prev": 22
+    },
+    {
+      "team": "South Carolina",
       "prev": 23
+    },
+    {
+      "team": "New Mexico",
+      "prev": 24
+    },
+    {
+      "team": "SMU",
+      "prev": 25
     }
   ],
-  "updatedAt": "2026-11-15T17:12:16.604Z",
+  "updatedAt": "2026-11-22T16:34:16.867Z",
   "teams": {
-    "Georgia": {
-      "espnId": "61",
-      "name": "Georgia Bulldogs",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/61.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/61.png"
-    },
     "Utah": {
       "espnId": "254",
       "name": "Utah Utes",
       "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/254.png",
       "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/254.png"
+    },
+    "Georgia": {
+      "espnId": "61",
+      "name": "Georgia Bulldogs",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/61.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/61.png"
     },
     "Notre Dame": {
       "espnId": "87",
@@ -251,35 +269,29 @@
       "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/87.png",
       "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/87.png"
     },
-    "UCLA": {
-      "espnId": "26",
-      "name": "UCLA Bruins",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/26.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/26.png"
-    },
     "Miami": {
       "espnId": "2390",
       "name": "Miami Hurricanes",
       "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2390.png",
       "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2390.png"
     },
-    "Indiana": {
-      "espnId": "84",
-      "name": "Indiana Hoosiers",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/84.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/84.png"
+    "Texas": {
+      "espnId": "251",
+      "name": "Texas Longhorns",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/251.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/251.png"
+    },
+    "Wake Forest": {
+      "espnId": "154",
+      "name": "Wake Forest Demon Deacons",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/154.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/154.png"
     },
     "Alabama": {
       "espnId": "333",
       "name": "Alabama Crimson Tide",
       "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/333.png",
       "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/333.png"
-    },
-    "Texas": {
-      "espnId": "251",
-      "name": "Texas Longhorns",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/251.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/251.png"
     },
     "Tennessee": {
       "espnId": "2633",
@@ -293,11 +305,11 @@
       "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2641.png",
       "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2641.png"
     },
-    "Wake Forest": {
-      "espnId": "154",
-      "name": "Wake Forest Demon Deacons",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/154.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/154.png"
+    "UCLA": {
+      "espnId": "26",
+      "name": "UCLA Bruins",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/26.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/26.png"
     },
     "BYU": {
       "espnId": "252",
@@ -305,11 +317,11 @@
       "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/252.png",
       "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/252.png"
     },
-    "Iowa": {
-      "espnId": "2294",
-      "name": "Iowa Hawkeyes",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2294.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2294.png"
+    "Indiana": {
+      "espnId": "84",
+      "name": "Indiana Hoosiers",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/84.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/84.png"
     },
     "Oregon": {
       "espnId": "2483",
@@ -317,35 +329,17 @@
       "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2483.png",
       "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2483.png"
     },
-    "Houston": {
-      "espnId": "248",
-      "name": "Houston Cougars",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/248.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/248.png"
+    "Iowa": {
+      "espnId": "2294",
+      "name": "Iowa Hawkeyes",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2294.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2294.png"
     },
-    "USC": {
-      "espnId": "30",
-      "name": "USC Trojans",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/30.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/30.png"
-    },
-    "Boise State": {
-      "espnId": "68",
-      "name": "Boise State Broncos",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/68.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/68.png"
-    },
-    "Ole Miss": {
-      "espnId": "145",
-      "name": "Ole Miss Rebels",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/145.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/145.png"
-    },
-    "Kentucky": {
-      "espnId": "96",
-      "name": "Kentucky Wildcats",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/96.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/96.png"
+    "Louisville": {
+      "espnId": "97",
+      "name": "Louisville Cardinals",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/97.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/97.png"
     },
     "Arizona": {
       "espnId": "12",
@@ -353,35 +347,65 @@
       "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/12.png",
       "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/12.png"
     },
+    "USC": {
+      "espnId": "30",
+      "name": "USC Trojans",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/30.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/30.png"
+    },
+    "Houston": {
+      "espnId": "248",
+      "name": "Houston Cougars",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/248.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/248.png"
+    },
+    "Nebraska": {
+      "espnId": "158",
+      "name": "Nebraska Cornhuskers",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/158.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/158.png"
+    },
+    "Ole Miss": {
+      "espnId": "145",
+      "name": "Ole Miss Rebels",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/145.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/145.png"
+    },
+    "Florida": {
+      "espnId": "57",
+      "name": "Florida Gators",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/57.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/57.png"
+    },
+    "Oklahoma": {
+      "espnId": "201",
+      "name": "Oklahoma Sooners",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/201.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/201.png"
+    },
+    "Missouri": {
+      "espnId": "142",
+      "name": "Missouri Tigers",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/142.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/142.png"
+    },
+    "Boise State": {
+      "espnId": "68",
+      "name": "Boise State Broncos",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/68.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/68.png"
+    },
+    "Liberty": {
+      "espnId": "2335",
+      "name": "Liberty Flames",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2335.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2335.png"
+    },
     "Ohio State": {
       "espnId": "194",
       "name": "Ohio State Buckeyes",
       "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/194.png",
       "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/194.png"
-    },
-    "LSU": {
-      "espnId": "99",
-      "name": "LSU Tigers",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/99.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/99.png"
-    },
-    "South Carolina": {
-      "espnId": "2579",
-      "name": "South Carolina Gamecocks",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2579.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2579.png"
-    },
-    "New Mexico": {
-      "espnId": "167",
-      "name": "New Mexico Lobos",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/167.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/167.png"
-    },
-    "SMU": {
-      "espnId": "2567",
-      "name": "SMU Mustangs",
-      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2567.png",
-      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2567.png"
     }
   }
 }
