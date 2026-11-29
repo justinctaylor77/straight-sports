@@ -15,27 +15,8 @@ const app = express();
 app.set('trust proxy', 1); // Render terminates TLS in front of us; lets rate limits see the client address
 app.use(compression());
 
-// ---------- tiny TTL cache with in-flight de-duplication + stale fallback ----------
-const cache = new Map();
-async function cached(key, ttlMs, fn) {
-  const hit = cache.get(key);
-  const now = Date.now();
-  if (hit && hit.value !== undefined && now - hit.t < ttlMs) return hit.value;
-  if (hit && hit.pending) return hit.pending;
-  const pending = (async () => {
-    try {
-      const value = await fn();
-      cache.set(key, { t: Date.now(), value });
-      return value;
-    } catch (e) {
-      if (hit && hit.value !== undefined) { cache.set(key, { ...hit, pending: null }); return hit.value; } // serve stale
-      cache.delete(key);
-      throw e;
-    }
-  })();
-  cache.set(key, { ...(hit || {}), pending });
-  return pending;
-}
+// ---------- tiny TTL cache with in-flight de-duplication + bounded stale fallback (v1.7.2: see cache.js) ----------
+const { cache, cached, makeWrap } = require('./cache')({ staleMaxMs: Number(process.env.STALE_MAX_MS) || 30 * 60e3 });
 
 async function fetchText(url, timeoutMs = 9000) {
   const ctl = new AbortController();
@@ -55,10 +36,7 @@ const SPORT_IDS = Object.keys(SP.SPORTS);
 const WATCH = require('./watch')({ cached, fetchJSON });
 const sportOf = (req) => (SPORT_IDS.includes(String(req.query.sport || req.params.sport || 'cfb')) ? String(req.query.sport || req.params.sport || 'cfb') : null);
 
-const wrap = (fn) => async (req, res) => {
-  try { res.set('Cache-Control', 'no-cache'); res.json(await fn(req, res)); }
-  catch (e) { console.error(req.url, e.message); res.status(e.status || 502).json({ error: e.message }); }
-};
+const wrap = makeWrap(); // v1.7.2: X-Stale header on stale serves + schedule log lines (see cache.js)
 const bad = (msg) => Object.assign(new Error(msg), { status: 400 });
 
 // v1.7.1: NCAA.com school logos send no CORS headers, so <img crossorigin> (needed for logo-contrast pixel sampling) fails.

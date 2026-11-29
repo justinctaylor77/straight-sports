@@ -1,19 +1,19 @@
-import { buildGroups, subGroups, leagueTeams, fullName } from './picker.js?v=32';
+import { buildGroups, subGroups, leagueTeams, fullName } from './picker.js?v=35';
 import { LEAGUE_MUTES, mutedSports, DEFAULTS, SPORTS, SPORT_IDS, allSportsFor, CORE, sportOfId, isAthleteId, loadSettings, saveSettings, migrate, onSettingsSaved, teamMatcher, buildMuteFilter, cluster, timeAgo, itemText, tokens, similar } from './lib.js';
 import { GROUPS as SPORT_GROUPS } from './catalog.js';
-import { renderGamecast, castTitle, castState, golfRow, tennisMatch, eventCard } from './gamecast.js?v=32';
+import { renderGamecast, castTitle, castState, golfRow, tennisMatch, eventCard } from './gamecast.js?v=35';
 import * as GA from './anim.js?v=18';
-import * as BPL from './bigplay.js?v=32';
-import { createSyncClient, formatCode, normalizeCode } from './sync.js?v=32';
+import * as BPL from './bigplay.js?v=35';
+import { createSyncClient, formatCode, normalizeCode } from './sync.js?v=35';
 import * as BD from './backdrop.js';
-import { scheduleSections, playerHero, playerTabs, playerBody } from './people.js?v=32';
+import { scheduleSections, playerHero, playerTabs, playerBody } from './people.js?v=35';
 import { applyTeamTheme, clearTeamTheme } from './teamtheme.js';
 import { watchButtons, PROVIDERS } from './watch.js';
-import { createLists, FEED as LIST_FEED } from './lists.js?v=32';
-import * as LOGOTONE from './logotone.js?v=32';
-import { search as fuzzySearch, scoreName } from './fuzzy.js?v=32';
-import * as HS from './hsfb.js?v=32';
-import { scorecardHTML } from './scorecard.js?v=32';
+import { createLists, FEED as LIST_FEED } from './lists.js?v=35';
+import * as LOGOTONE from './logotone.js?v=35';
+import { search as fuzzySearch, scoreName } from './fuzzy.js?v=35';
+import * as HS from './hsfb.js?v=35';
+import { scorecardHTML } from './scorecard.js?v=35';
 const LOGOS = LOGOTONE.install(document); // v1.5.0: measure each logo against the surface it sits on, outline the ones under 3:1
 
 // ---------------- state ----------------
@@ -78,12 +78,44 @@ const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...a
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const tick = () => { try { navigator.vibrate && navigator.vibrate(8); } catch { /* unsupported */ } };
 
+// v1.7.2 "Fresh Start": a response the service worker answered from its saved copy (network error) carries X-SW-Stale +
+// X-SW-Saved-At. It is never treated as fresh: the page shows "Offline — showing saved data from <time>", and the in-memory
+// copy expires within 15 s so the next refresh tries the network again. `got` = when this tab received the data.
 async function api(path, ttl = 60e3) {
   const hit = mem.get(path);
-  if (hit && Date.now() - hit.t < ttl) return hit.v;
+  if (hit && Date.now() - hit.t < ttl) { if (hit.savedAt) noteOffline(hit.savedAt); return hit.v; }
   const r = await fetch(path);
+  if (r.status === 503 && r.headers.get('Content-Type')?.includes('json')) {
+    const b = await r.clone().json().catch(() => null);
+    if (b && b.error === 'offline') throw new Error('you’re offline and there’s no recent saved copy of this page');
+  }
   if (!r.ok) throw new Error(`Request failed (${r.status})`);
-  const v = await r.json(); mem.set(path, { t: Date.now(), v }); return v;
+  const v = await r.json();
+  const savedAt = r.headers.get('X-SW-Stale') === '1' ? (r.headers.get('X-SW-Saved-At') || new Date(0).toISOString()) : null;
+  const now = Date.now();
+  mem.set(path, { t: savedAt ? now - Math.max(0, ttl - 15e3) : now, got: savedAt ? Date.parse(savedAt) : now, v, savedAt });
+  if (savedAt) noteOffline(savedAt);
+  return v;
+}
+// "Updated 4:15 PM MST" (or "Fri 7:42 PM MST" when it isn't today), in the device's own time zone
+const fmtWhen = (iso) => { const d = new Date(iso); if (isNaN(d)) return '';
+  const today = d.toDateString() === new Date().toDateString();
+  return d.toLocaleString(undefined, { ...(today ? {} : { weekday: 'short', month: 'short', day: 'numeric' }), hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); };
+function updatedLine(path, data) {
+  const m = mem.get(path); const iso = (m && m.savedAt) || (data && data.fetchedAt) || (m && m.got && new Date(m.got).toISOString()) || new Date().toISOString();
+  return `<p class="faint small upd" data-upd="${esc(iso)}">Updated ${esc(fmtWhen(iso))}${m && m.savedAt ? ' · saved copy (offline)' : ''}</p>`;
+}
+// Offline banner (outside #view, so re-renders don't wipe it). route() clears OFFLINE_AT before a view runs and hides the
+// banner afterwards unless that view used saved data.
+let OFFLINE_AT = null;
+function offlineEl() {
+  let el = document.getElementById('offline-note');
+  if (!el) { el = document.createElement('div'); el.id = 'offline-note'; el.className = 'notice offline-note'; el.setAttribute('role', 'status'); el.hidden = true; view.parentNode.insertBefore(el, view); }
+  return el;
+}
+function noteOffline(savedAt) {
+  const t = Date.parse(savedAt) || 0; OFFLINE_AT = OFFLINE_AT == null ? t : Math.min(OFFLINE_AT, t);
+  const el = offlineEl(); el.textContent = `Offline — showing saved data from ${fmtWhen(new Date(OFFLINE_AT).toISOString())}`; el.hidden = false;
 }
 function save() { saveSettings(S); renderSideTeams(); }
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200); }
@@ -513,7 +545,7 @@ async function viewScores(quick) {
     ${mutedCount ? `<div class="notice">${mutedCount} game${mutedCount > 1 ? 's' : ''} hidden (muted teams)</div>` : ''}
     <h2>★ Favorites <span class="count">${mine.length}</span></h2>
     ${mine.length ? `<div class="grid">${mine.map(gameCard).join('')}</div>` : `<div class="card empty">${followsIn(sp).length ? 'No games for your teams or players in this window.' : `You aren’t following any ${esc(SPORTS[sp].short)} teams or players yet. <a href="#/settings/teams">Pick some</a>.`}</div>`}
-    ${sp === 'cfb' && scoresMode === 'mine' ? '' : (sections.join('') || '<div class="empty">No other games.</div>')}${srcFoot}`;
+    ${sp === 'cfb' && scoresMode === 'mine' ? '' : (sections.join('') || '<div class="empty">No other games.</div>')}${srcFoot}${updatedLine(path, sb)}`;
   const w = $('#week'); if (w) w.onchange = (e) => { tick(); scoresWeek = e.target.value === w.dataset.cur ? '' : e.target.value; viewScores(); };
   view.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => { tick(); scoresMode = b.dataset.mode; viewScores(true); }));
   scheduleRefresh(!scoresWeek && evs.some((e) => e.state === 'in'));
@@ -532,6 +564,7 @@ async function scoresEvents(quick) {
   view.innerHTML = LT(`${esc(SPORTS[sp].short)} events`, `${evs.length} on ESPN’s board · your local time`)
     + (mine.length ? `<h2>Your ${esc(SPORTS[sp].what)} <span class="count">${mine.length}</span></h2><div class="grid">${mine.map((e) => eventCard(e, ctx, { n: 6 })).join('')}</div>` : '')
     + `<h2>${mine.length ? 'Everything else' : 'Events'} <span class="count">${rest.length}</span></h2><div class="grid">${rest.map((e) => eventCard(e, ctx, { n: 6 })).join('') || '<div class="empty">Nothing scheduled right now.</div>'}</div>`;
+  view.insertAdjacentHTML('beforeend', updatedLine(sbPath(sp), eb));
   scheduleRefresh(evs.some((e) => e.state === 'in'));
 }
 async function scoresGolf(quick) {
@@ -553,6 +586,7 @@ async function scoresGolf(quick) {
     <p class="faint small">Tap a player for their scorecard. Cut line: ${t.cut && t.cut.score != null ? esc(t.cut.score) : 'n/a'}.</p>`;
   view.querySelectorAll('[data-gl]').forEach((b) => (b.onclick = () => { tick(); golfLeague = b.dataset.gl; viewScores(true); }));
   view.querySelectorAll('[data-open]').forEach((a) => (a.onclick = () => { castState.player = a.dataset.open; }));
+  view.insertAdjacentHTML('beforeend', updatedLine(sbPath('golf'), gb));
   scheduleRefresh(t.state === 'in');
 }
 async function scoresTennis(quick) {
@@ -582,6 +616,7 @@ async function scoresTennis(quick) {
     ${ms.length ? '' : '<div class="card empty">No matches in this draw right now.</div>'}`;
   $('#tt').onchange = (e) => { tick(); tennisT = e.target.value; viewScores(true); };
   view.querySelectorAll('[data-draw]').forEach((b) => (b.onclick = () => { tick(); tennisDraw = b.dataset.draw; viewScores(true); }));
+  view.insertAdjacentHTML('beforeend', updatedLine(sbPath('tennis'), tb));
   scheduleRefresh(ms.some((m) => m.state === 'in'));
 }
 
@@ -1022,12 +1057,12 @@ async function viewTeam(id, forceTab) {
     if (isStale(rn) || !here() || teamTab !== 'schedule' || !$('#team-sched')) return;
     if (!sd || !sd.events) { // fall back to the (ticket-less) list that came with the team feed
       const rows = (d.schedule || []).map((ev) => schedItemLite(ev, t, sp)).join('');
-      $('#team-sched').innerHTML = `<div class="notice">Couldn’t load the full schedule just now — showing the basic list.</div><div class="card panel">${rows || '<div class="empty">No schedule on ESPN yet.</div>'}</div>`;
+      $('#team-sched').innerHTML = `<div class="notice">Couldn’t load the full schedule just now — showing the basic list.</div><div class="card panel">${rows || '<div class="empty">No schedule on ESPN yet.</div>'}</div>${updatedLine(`/api/team/${id}`, d)}`;
       return;
     }
     const y = scrollY;
     $('#team-sched').innerHTML = `${scheduleSections(sd.events, t.id, sd.sport || sp, peopleCtx(), { limitUp: schedAll.up ? 0 : 12, limitPast: schedAll.past ? 0 : 12 })}
-      <p class="faint small">${sd.season ? `${esc(sd.season)} season · ` : ''}${sd.attribution ? esc(sd.attribution) : `Schedule, scores and TV from ESPN. Ticket links go to the game’s SeatGeek page${sd.ticketsPriced ? '; prices appear when SeatGeek publishes them' : ''}.`}</p>`;
+      <p class="faint small">${sd.season ? `${esc(sd.season)} season · ` : ''}${sd.attribution ? esc(sd.attribution) : `Schedule, scores and TV from ESPN. Ticket links go to the game’s SeatGeek page${sd.ticketsPriced ? '; prices appear when SeatGeek publishes them' : ''}.`}</p>${updatedLine(`/api/schedule/team/${encodeURIComponent(id)}`, sd)}`;
     if (SILENT) scrollTo(0, y);
     $('#team-sched').querySelectorAll('[data-more]').forEach((b) => (b.onclick = () => { tick(); schedAll[b.dataset.more] = true; loadSched(); }));
     scheduleRefresh(sd.events.some((e) => e.state === 'in'), 30e3);
@@ -1589,7 +1624,7 @@ function openOnboarding(start = 0) {
       <div class="dots">${rep(STEPS, (i) => `<button class="dot" data-go="${i}" aria-label="Step ${i + 1}"></button>`)}</div>
       <button class="onb-link" data-nav="skip">Skip</button></div>
     <div class="onb-viewport"><div class="onb-track">
-      <section class="slide s-welcome"><div class="hero-logo mark"><img src="/icons/mark-192.png?v=32" alt="" /></div>
+      <section class="slide s-welcome"><div class="hero-logo mark"><img src="/icons/mark-192.png?v=35" alt="" /></div>
         <h1>Old School <b>Sports</b></h1><p class="pitch">Scores, Gamecast and headlines from many outlets for just the sports you pick — football, baseball, basketball, hockey, soccer, golf, tennis, MMA and racing — without the hot takes, ads, or leagues you didn’t ask for.</p>
         <ul class="feat"><li><span class="fi">🏈</span><div><b>Your teams and players first</b><small>Games, Gamecast, leaderboards and news for who you pick.</small></div></li>
           <li><span class="fi">📰</span><div><b>Many sources, side by side</b><small>See how different outlets cover the same story.</small></div></li>
@@ -1867,15 +1902,31 @@ document.addEventListener('keydown', (e) => {
 let refreshLive = false;
 function liveTick() {
   if (document.hidden || $('#sheet') || $('#onb')) return;
-  for (const k of mem.keys()) if (k.startsWith('/api/scoreboard') || k.startsWith('/api/game') || k.startsWith('/api/scorecard')) mem.delete(k);
+  for (const k of mem.keys()) if (LIVE_KEYS.test(k)) mem.delete(k);
   route(true);
 }
+// v1.7.2: data that a live refresh / reopen must refetch (team pages and schedules too, not just scoreboards and games)
+const LIVE_KEYS = /^\/api\/(scoreboard|game|scorecard|team\/|schedule\/)/;
 function scheduleRefresh(live, ms = 15e3) {
   clearInterval(refreshTimer); refreshLive = !!live;
   if (live) refreshTimer = setInterval(liveTick, ms);
   const ind = $('#live-ind'); if (ind) ind.hidden = !live;
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && refreshLive) liveTick(); });
+// v1.7.2: coming back to the app (tab/PWA visible again after >= 20 s, or restored from the back-forward cache) refetches
+// and re-renders whatever screen is open, live or not: every in-memory copy older than 15 s is dropped first.
+let hiddenAt = document.hidden ? Date.now() : 0;
+function resumeRefresh(why) {
+  if (document.hidden || $('#sheet') || $('#onb') || /^#\/settings/.test(location.hash)) return; // settings: never re-render under the user's typing
+  const cut = Date.now() - 15e3; for (const [k, h] of mem) if (h.t < cut || LIVE_KEYS.test(k)) mem.delete(k);
+  window.__resumeRefreshes = (window.__resumeRefreshes || 0) + 1; window.__lastResume = why;
+  route(true);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
+  if (refreshLive || away >= 20e3) resumeRefresh('visible');
+});
+window.addEventListener('pageshow', (e) => { if (e.persisted) resumeRefresh('pageshow'); });
 const HIST = []; let prevDepth = 0; let lastTab = 'home';
 async function route(silent) {
   const rn = ++ROUTE_N; // newer route() calls make this one stale
@@ -1896,7 +1947,7 @@ async function route(silent) {
     view.classList.remove('push', 'pop', 'fade'); void view.offsetWidth; view.classList.add(cls); prevDepth = depth;
     scrollTo(0, 0);
   }
-  const y = scrollY; SILENT = !!silent;
+  const y = scrollY; SILENT = !!silent; OFFLINE_AT = null;
   try {
     const mutedSp = ['team', 'schedule', 'player'].includes(name) && arg ? sportOfId(decodeURIComponent(arg)) : (name === 'game' || name === 'scorecard') && arg ? arg : null;
     if (mutedSp && mutedSports(S).includes(mutedSp)) { setBar(SPORTS[mutedSp].short, { back: '#/home' }); view.innerHTML = `<div class="card panel"><div class="empty">🔇 ${esc(SPORTS[mutedSp].name)} is muted because it isn’t one of your favorite sports.<br/><a class="btn small" href="#/settings/mute">Change in Mute</a></div></div>`; SILENT = false; return; }
@@ -1912,6 +1963,7 @@ async function route(silent) {
     else await viewHome();
   } catch (e) { console.error(e); if (!isStale(rn)) view.innerHTML = errBox(e); }
   if (isStale(rn)) return; // a newer route owns SILENT, scroll and onboarding now
+  if (OFFLINE_AT == null) offlineEl().hidden = true;
   SILENT = false;
   if (silent) scrollTo(0, y);
   if (!S.onboarded && !$('#onb')) openOnboarding(0);

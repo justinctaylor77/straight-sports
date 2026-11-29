@@ -612,11 +612,13 @@ module.exports = function makeSports({ cached, cache, fetchJSON }) {
     if (viaAusl(sport)) return AUSL.teamPage(`${sport}:${id}`);
     const base = `${SITE}/${SPORTS[sport].path}`;
     return cached(`team:${sport}:${id}`, 5 * 60e3, async () => {
-      const seasontype = sport === 'mlb' ? '' : '';
-      const [info, sched, sched3] = await Promise.all([
+      // v1.7.2: the basic list (the app's fallback when /api/schedule/team fails) reads the regular season (seasontype=2) and
+      // the postseason (seasontype=3) next to ESPN's default list, like the schedule endpoint, so no game drops out of it.
+      const [info, def, reg, post] = await Promise.all([
         fetchJSON(`${base}/teams/${id}`),
-        fetchJSON(`${base}/teams/${id}/schedule${seasontype}`),
-        sport === 'mlb' ? fetchJSON(`${base}/teams/${id}/schedule?seasontype=3`).catch(() => null) : Promise.resolve(null),
+        fetchJSON(`${base}/teams/${id}/schedule`),
+        fetchJSON(`${base}/teams/${id}/schedule?seasontype=2`).catch(() => null),
+        fetchJSON(`${base}/teams/${id}/schedule?seasontype=3`).catch(() => null),
       ]);
       const stats = sport === 'cfb' ? await fetchJSON(`${base}/teams/${id}/statistics`).catch(() => null) : null;
       const t = info.team;
@@ -634,8 +636,9 @@ module.exports = function makeSports({ cached, cache, fetchJSON }) {
           if (items.length) statGroups.push({ name: cat.displayName, items });
         }
       }
-      let events = (sched.events || []).map((e) => normEvent(e, sport));
-      if (sched3) events = events.concat((sched3.events || []).map((e) => normEvent(e, sport)));
+      const seen = new Set(); let events = [];
+      for (const d of [reg, def, post]) for (const e of (d && d.events) || []) if (!seen.has(e.id)) { seen.add(e.id); try { events.push(normEvent(e, sport)); } catch { /* malformed */ } }
+      events.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
       if (sport === 'mlb') events = events.filter((e) => e.state !== 'post' || Date.now() - Date.parse(e.date) < 21 * 864e5 || e.note); // recent + postseason only
       return {
         sport,
@@ -643,6 +646,7 @@ module.exports = function makeSports({ cached, cache, fetchJSON }) {
           ppg: sport === 'mlb' ? null : recStat('avgPointsFor'), oppg: sport === 'mlb' ? null : recStat('avgPointsAgainst'), conferenceId: t.groups && t.groups.id },
         schedule: events, stats: statGroups,
         roster: await roster(sport, id).catch(() => []),
+        fetchedAt: new Date().toISOString(),
       };
     });
   }

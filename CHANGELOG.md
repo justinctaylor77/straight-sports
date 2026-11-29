@@ -3,6 +3,26 @@
 Releases get a vintage-sports nickname plus a version label (service-worker cache version in parentheses).
 
 
+## v1.7.2 "Fresh Start" (ss-v35) — 2026-11-28
+
+**LOCAL ONLY: not pushed, not deployed** (waiting for Justin's approval of the QA report). Live is ss-v34 (JT Top 25 data on v1.7.1 code). Report: `QA-REPORT-fresh-start-1.7.2.md` (copy of /workspace/QA-REPORT-v1.7.2.md), results `docs/qa-results-v27.json`, suite `scripts/qa-v27.sh`.
+
+### Why
+Justin, Nov 27–28: opening West Virginia's schedule during the Utah game, the last played game shown was from early November (Nov 14 and Nov 21 missing) — "it's not refreshing as it should across the app". The live server and ESPN were correct when checked, so this release removes every way old data can be shown as if it were current, and makes the age of the data visible.
+
+### Fixed / changed
+- **Service worker (ss-v35):** API calls are still network-first, but a saved copy is used only on a network error, only if it is at most 6 hours old, and it is never passed off as fresh. It carries `X-SW-Stale: 1` and `X-SW-Saved-At`, and the app shows **"Offline — showing saved data from <time>"** above the page. Older copies (and any copy saved before v1.7.2) are dropped and the app gets a clear "you're offline and there's no recent saved copy" error. Server errors (e.g. a 502 during a cold start) pass through and are never cached.
+- **"Updated <time>"** (device time zone, e.g. "Updated 4:15 PM MST") under every team schedule (and its basic-list fallback) and on the Scores pages for team sports, golf, tennis and event sports. It shows when the data was read from ESPN (`fetchedAt`), and says "saved copy (offline)" when it came from the service worker.
+- **Refresh on reopen, every screen:** coming back to the app after 20+ seconds (`visibilitychange`), or from the back-forward cache (`pageshow` persisted), drops in-memory copies older than 15 s and re-renders the open screen, not only screens with a live game. Quick app switches (< 20 s) don't refetch; Settings is never re-rendered under the user.
+- **Live refresh** now also clears `/api/team/…` and `/api/schedule/…` from the in-memory cache (it only cleared scoreboards, games and scorecards before, so a team schedule waited out a 2-minute cache during live games).
+- **Server cache:** the stale fallback (used when ESPN errors) is capped at 30 minutes (`STALE_MAX_MS`); after that the error is returned instead of an old copy. A stale serve adds `X-Stale: 1` / `X-Stale-Age` and logs `stale-serve key=… ageS=…` (query strings redacted, so the SeatGeek client id never reaches the logs). Every `/api/schedule/team/…` and `/api/team/…` call logs `sched <path> status=… events=… fetchedAt=… stale=0|1`. The cache and route wrapper moved to `server/cache.js`.
+- **`/api/team/<id>` basic list** reads ESPN's default schedule plus `seasontype=2` and `seasontype=3` (deduped, date-sorted), like `/api/schedule/team`, and both endpoints now return `fetchedAt`.
+- Versions: package 1.7.2, SW ss-v35, `?v=35` on all shell assets.
+
+### Tests
+- New: `tests/fresh-cache.test.js`, `tests/sw-offline.test.js` (service worker in a VM with a simulated network), `tests/teampage-seasontypes.test.js`, `tests/fresh-client.test.mjs`.
+- `scripts/qa-v27.js` / `.sh`: the full v1.7.1 regression suite with versions bumped, plus FS-* browser cases (Updated lines in MT, the WVU repro, endpoint parity for nine non-favorite teams, a real offline run against a server the test kills and restarts, reopen refresh, no-thrash, settings guard, live team refresh, server log lines).
+
 ## v1.7.1 "Scorekeeper, every league" (ss-v32) — 2026-10-31
 
 **LOCAL ONLY: not pushed, not deployed.** Live is v1.7.0 (ss-v31). Report: `QA-REPORT-scorekeeper-1.7.1.md`, results `docs/qa-results-v26.json`.

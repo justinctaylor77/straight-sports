@@ -120,11 +120,20 @@ Hub: `#/rankings/lists`. Per sport: `#/rankings/list/<sport>` (Top list) and `#/
 - Env: `LISTS_DATA_DIR` (snapshot dir), `LISTS_NO_WRITE=1` (don't write snapshots), `JT_LISTS_DIR`, `NCAA_API_BASE` (default `https://ncaa-api.henrygd.me`), `RTN_API_BASE` (Road to Nationals).
 - Tests: `npm test` runs all 8 suites; `scripts/qa-v18.sh` runs the browser QA (390px) and writes `qa-results.json` + `screenshots/v18/`; `node scripts/qa-report-v18.js <commit>` writes `QA-REPORT-bracket-buzzer.md`.
 
+## Freshness (v1.7.2 "Fresh Start")
+- **Server** (`server/cache.js`): per-key TTL cache (scoreboards 8 s live / 60 s, team pages and schedules 5 min). If ESPN errors, the last good value is served for at most 30 min (`STALE_MAX_MS`), with `X-Stale: 1` / `X-Stale-Age` and a `stale-serve` log line; after that the request fails. Team schedule/team page calls log `sched <path> status=… events=… fetchedAt=… stale=…`.
+- **Service worker** (`public/sw.js`, ss-v35): `/api` is network-first; on a network error a saved copy ≤ 6 h old is returned flagged (`X-SW-Stale`, `X-SW-Saved-At`), otherwise 503 `{error:"offline"}`. `/api/sync` is never touched.
+- **Client** (`public/app.js`): "Offline — showing saved data from <time>" banner for flagged responses; "Updated <time>" lines on Scores and team schedules; reopen refresh (`visibilitychange` after ≥ 20 s, `pageshow` persisted) on every screen except Settings; the live refresh also clears team/schedule entries.
+- QA: `scripts/qa-v27.sh` (full suite + FS-* cases), report `QA-REPORT-fresh-start-1.7.2.md`.
+
 ## Tests and screenshots
 
 ```bash
 node tests/migrate.test.mjs                 # saved settings survive upgrades unchanged
 node tests/brackets.test.js                 # 12-team bracket rules + CFP payload detection
+node tests/sw-offline.test.js               # v1.7.2: service worker offline handling (simulated network)
+npm test                                    # every tests/*.test.js|mjs suite
+bash scripts/qa-v27.sh                      # v1.7.2 full local QA (servers + headless Chrome) → docs/qa-results-v27.json
 node scripts/shots-v16.js [baseUrl] [outDir] [prefix]  # bracket views at 390px → screenshots/v16/
 node scripts/screenshots-v4.js [baseUrl]    # Playwright: phone + desktop → screenshots/v4/ (needs playwright-core + Chrome)
 ```

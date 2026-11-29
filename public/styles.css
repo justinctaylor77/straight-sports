@@ -1532,3 +1532,8 @@ tbody tr:first-child .sc-s { }
 /* The golf scorecard shares the .sc-tbl class; undo its span/th rules inside the baseball paper sheet. */
 .scorebook .sc-tbl th { min-width: 0; font-weight: 700; }
 .scorebook .sc-tbl { font-size: 13px; margin: 0; }
+
+/* v1.7.2 "Fresh Start": offline banner (saved data) + "Updated <time>" lines */
+.offline-note { margin: 10px 12px 0; color: var(--text); border: 1px solid color-mix(in srgb, var(--live, #d33) 45%, transparent); }
+.offline-note[hidden] { display: none; }
+.upd { margin: 14px 2px 4px; }

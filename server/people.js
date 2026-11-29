@@ -26,7 +26,7 @@ module.exports = function makePeople({ cached, fetchJSON, SP, TICKETS }) {
       events.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
       const t = info.team; const rec = (t.record && t.record.items) || [];
       return { sport, team: { ...SP.normTeam(t, sport), standing: t.standingSummary || null, record: (rec[0] && rec[0].summary) || null },
-        season: (def && def.season && def.season.displayName) || null, events };
+        season: (def && def.season && def.season.displayName) || null, events, fetchedAt: new Date().toISOString() }; // v1.7.2: when ESPN was read
     });
     const out = JSON.parse(JSON.stringify(data));
     await TICKETS.attach(out.events, (e) => teamQ(e, sport));
