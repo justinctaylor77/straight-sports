@@ -1,0 +1,387 @@
+{
+  "date": "2026-11-29",
+  "season": 2026,
+  "week": 13,
+  "afterWeek": 13,
+  "title": "Grok Hybrid College Football Top 25 (Week of Nov. 29, 2026)",
+  "source": "Justin's revised ranking, posted in chat Nov 29, 2026 (post-Rivalry Week)",
+  "method": {
+    "note": "60% résumé / 40% predictive: PR = average of current SP+ and FPI ranks; RR from quality wins/losses, undefeated bonus, H2H, etc. Sorted by lowest combined score. No brand overrides. Utah held at #2 per Justin.",
+    "predictiveWeight": 0.4,
+    "resumeWeight": 0.6,
+    "overrides": false
+  },
+  "ranks": [
+    {
+      "rank": 1,
+      "team": "Georgia",
+      "record": "11-1",
+      "reason": "",
+      "prev": 2,
+      "move": 1
+    },
+    {
+      "rank": 2,
+      "team": "Utah",
+      "record": "12-0",
+      "reason": "Held at #2. Undefeated résumé prioritized over a slight predictive edge to Notre Dame.",
+      "prev": 1,
+      "move": -1
+    },
+    {
+      "rank": 3,
+      "team": "Notre Dame",
+      "record": "11-1",
+      "reason": "",
+      "prev": 3,
+      "move": 0
+    },
+    {
+      "rank": 4,
+      "team": "Miami",
+      "record": "11-1",
+      "reason": "",
+      "prev": 4,
+      "move": 0
+    },
+    {
+      "rank": 5,
+      "team": "Texas",
+      "record": "10-2",
+      "reason": "",
+      "prev": 5,
+      "move": 0
+    },
+    {
+      "rank": 6,
+      "team": "Wake Forest",
+      "record": "11-1",
+      "reason": "",
+      "prev": 6,
+      "move": 0
+    },
+    {
+      "rank": 7,
+      "team": "Texas Tech",
+      "record": "11-1",
+      "reason": "",
+      "prev": 9,
+      "move": 2
+    },
+    {
+      "rank": 8,
+      "team": "Tennessee",
+      "record": "10-2",
+      "reason": "",
+      "prev": 8,
+      "move": 0
+    },
+    {
+      "rank": 9,
+      "team": "Indiana",
+      "record": "10-2",
+      "reason": "",
+      "prev": 12,
+      "move": 3
+    },
+    {
+      "rank": 10,
+      "team": "BYU",
+      "record": "10-2",
+      "reason": "",
+      "prev": 11,
+      "move": 1
+    },
+    {
+      "rank": 11,
+      "team": "Iowa",
+      "record": "10-2",
+      "reason": "",
+      "prev": 14,
+      "move": 3
+    },
+    {
+      "rank": 12,
+      "team": "UCLA",
+      "record": "10-2",
+      "reason": "",
+      "prev": 10,
+      "move": -2
+    },
+    {
+      "rank": 13,
+      "team": "Alabama",
+      "record": "9-3",
+      "reason": "",
+      "prev": 7,
+      "move": -6
+    },
+    {
+      "rank": 14,
+      "team": "Oregon",
+      "record": "8-4",
+      "reason": "",
+      "prev": 13,
+      "move": -1
+    },
+    {
+      "rank": 15,
+      "team": "USC",
+      "record": "9-3",
+      "reason": "",
+      "prev": 17,
+      "move": 2
+    },
+    {
+      "rank": 16,
+      "team": "Ohio State",
+      "record": "8-4",
+      "reason": "",
+      "prev": null,
+      "move": "new"
+    },
+    {
+      "rank": 17,
+      "team": "Louisville",
+      "record": "8-4",
+      "reason": "",
+      "prev": 15,
+      "move": -2
+    },
+    {
+      "rank": 18,
+      "team": "Arizona",
+      "record": "9-3",
+      "reason": "",
+      "prev": 16,
+      "move": -2
+    },
+    {
+      "rank": 19,
+      "team": "LSU",
+      "record": "7-5",
+      "reason": "",
+      "prev": null,
+      "move": "new"
+    },
+    {
+      "rank": 20,
+      "team": "Oklahoma",
+      "record": "8-4",
+      "reason": "",
+      "prev": 22,
+      "move": 2
+    },
+    {
+      "rank": 21,
+      "team": "Florida",
+      "record": "8-4",
+      "reason": "",
+      "prev": 21,
+      "move": 0
+    },
+    {
+      "rank": 22,
+      "team": "Boise State",
+      "record": "10-2",
+      "reason": "",
+      "prev": 24,
+      "move": 2
+    },
+    {
+      "rank": 23,
+      "team": "Liberty",
+      "record": "11-1",
+      "reason": "",
+      "prev": 25,
+      "move": 2
+    },
+    {
+      "rank": 24,
+      "team": "Houston",
+      "record": "9-3",
+      "reason": "",
+      "prev": 18,
+      "move": -6
+    },
+    {
+      "rank": 25,
+      "team": "Ole Miss",
+      "record": "8-4",
+      "reason": "",
+      "prev": 20,
+      "move": -5
+    }
+  ],
+  "justMissed": [],
+  "notes": {
+    "risersFallers": "Utah held at #2 despite a slight predictive edge to Notre Dame; undefeated résumé and last week’s position prioritized per Justin.",
+    "apVsGrok": "Utah held at #2 despite a slight predictive edge to Notre Dame; undefeated résumé and last week’s position prioritized per Justin.",
+    "nextWeek": null,
+    "cfpOutlook": null
+  },
+  "previous": "2026-11-22",
+  "droppedOut": [
+    {
+      "team": "Nebraska",
+      "prev": 19
+    },
+    {
+      "team": "Missouri",
+      "prev": 23
+    }
+  ],
+  "updatedAt": "2026-11-29T15:45:59.652Z",
+  "teams": {
+    "Georgia": {
+      "espnId": "61",
+      "name": "Georgia Bulldogs",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/61.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/61.png"
+    },
+    "Utah": {
+      "espnId": "254",
+      "name": "Utah Utes",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/254.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/254.png"
+    },
+    "Notre Dame": {
+      "espnId": "87",
+      "name": "Notre Dame Fighting Irish",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/87.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/87.png"
+    },
+    "Miami": {
+      "espnId": "2390",
+      "name": "Miami Hurricanes",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2390.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2390.png"
+    },
+    "Texas": {
+      "espnId": "251",
+      "name": "Texas Longhorns",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/251.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/251.png"
+    },
+    "Wake Forest": {
+      "espnId": "154",
+      "name": "Wake Forest Demon Deacons",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/154.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/154.png"
+    },
+    "Texas Tech": {
+      "espnId": "2641",
+      "name": "Texas Tech Red Raiders",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2641.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2641.png"
+    },
+    "Tennessee": {
+      "espnId": "2633",
+      "name": "Tennessee Volunteers",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2633.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2633.png"
+    },
+    "Indiana": {
+      "espnId": "84",
+      "name": "Indiana Hoosiers",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/84.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/84.png"
+    },
+    "BYU": {
+      "espnId": "252",
+      "name": "BYU Cougars",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/252.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/252.png"
+    },
+    "Iowa": {
+      "espnId": "2294",
+      "name": "Iowa Hawkeyes",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2294.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2294.png"
+    },
+    "UCLA": {
+      "espnId": "26",
+      "name": "UCLA Bruins",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/26.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/26.png"
+    },
+    "Alabama": {
+      "espnId": "333",
+      "name": "Alabama Crimson Tide",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/333.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/333.png"
+    },
+    "Oregon": {
+      "espnId": "2483",
+      "name": "Oregon Ducks",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2483.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2483.png"
+    },
+    "USC": {
+      "espnId": "30",
+      "name": "USC Trojans",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/30.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/30.png"
+    },
+    "Ohio State": {
+      "espnId": "194",
+      "name": "Ohio State Buckeyes",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/194.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/194.png"
+    },
+    "Louisville": {
+      "espnId": "97",
+      "name": "Louisville Cardinals",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/97.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/97.png"
+    },
+    "Arizona": {
+      "espnId": "12",
+      "name": "Arizona Wildcats",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/12.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/12.png"
+    },
+    "LSU": {
+      "espnId": "99",
+      "name": "LSU Tigers",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/99.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/99.png"
+    },
+    "Oklahoma": {
+      "espnId": "201",
+      "name": "Oklahoma Sooners",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/201.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/201.png"
+    },
+    "Florida": {
+      "espnId": "57",
+      "name": "Florida Gators",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/57.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/57.png"
+    },
+    "Boise State": {
+      "espnId": "68",
+      "name": "Boise State Broncos",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/68.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/68.png"
+    },
+    "Liberty": {
+      "espnId": "2335",
+      "name": "Liberty Flames",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2335.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2335.png"
+    },
+    "Houston": {
+      "espnId": "248",
+      "name": "Houston Cougars",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/248.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/248.png"
+    },
+    "Ole Miss": {
+      "espnId": "145",
+      "name": "Ole Miss Rebels",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/145.png",
+      "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/145.png"
+    }
+  }
+}
