@@ -26,12 +26,12 @@ const okJSON = (o) => new Response(JSON.stringify(o), { status: 200, headers: { 
 const H = 3600e3;
 let n = 0; const tests = []; const t = (name, fn) => tests.push([name, fn]);
 
-t('SW-01 version is ss-v36', async () => { assert.ok(/const VERSION = 'ss-v36';/.test(SRC)); });
+t('SW-01 version is ss-v37', async () => { assert.ok(/const VERSION = 'ss-v37';/.test(SRC)); });
 t('SW-02 online: network response returned as-is and saved with X-SW-Saved-At', async () => {
   const clock = { t: Date.parse('2026-11-27T20:00:00Z') }; const sw = loadSW({ clock, net: async () => okJSON({ events: [1, 2] }) });
   const r = await sw.fire('/api/schedule/team/277'); assert.strictEqual(r.status, 200); assert.strictEqual(r.headers.get('X-SW-Stale'), null);
   assert.deepStrictEqual(await r.json(), { events: [1, 2] });
-  const saved = [...sw.stores.get('ss-v36').values()][0]; assert.ok(saved); assert.strictEqual(new Map(saved.headers).get('x-sw-saved-at'), '2026-11-27T20:00:00.000Z');
+  const saved = [...sw.stores.get('ss-v37').values()][0]; assert.ok(saved); assert.strictEqual(new Map(saved.headers).get('x-sw-saved-at'), '2026-11-27T20:00:00.000Z');
 });
 for (const p of ['/api/schedule/team/277', '/api/team/277', '/api/scoreboard?sport=cfb', '/api/game/cfb/401856880']) {
   t(`SW-03 offline within 6 h (${p}): saved copy served FLAGGED stale with its saved time`, async () => {
@@ -47,7 +47,7 @@ t('SW-04 offline with a copy older than 6 h: 503 {error:"offline"} and the old c
   const sw = loadSW({ clock, net: async () => { if (!online) throw new TypeError('Failed to fetch'); return okJSON({ events: ['Nov 8'] }); } });
   await (await sw.fire('/api/schedule/team/277')).text(); online = false; clock.t = Date.parse('2026-11-28T02:30:00Z'); // the WVU-at-Utah night
   const r = await sw.fire('/api/schedule/team/277'); assert.strictEqual(r.status, 503); assert.deepStrictEqual(await r.json(), { error: 'offline' });
-  assert.strictEqual(sw.stores.get('ss-v36').size, 0);
+  assert.strictEqual(sw.stores.get('ss-v37').size, 0);
 });
 t('SW-05 offline at 6 h exactly is served; 6 h + 1 s is not', async () => {
   const clock = { t: Date.parse('2026-11-27T20:00:00Z') }; let online = true;
@@ -61,7 +61,7 @@ t('SW-06 offline with no saved copy: 503 offline', async () => {
 });
 t('SW-07 a pre-1.7.2 copy (no X-SW-Saved-At) is never served offline', async () => {
   const clock = { t: Date.now() }; const sw = loadSW({ clock, net: async () => { throw new TypeError('x'); } });
-  const c = await sw.ctx.caches.open('ss-v36'); await c.put(ORIGIN + '/api/team/277', okJSON({ old: true }));
+  const c = await sw.ctx.caches.open('ss-v37'); await c.put(ORIGIN + '/api/team/277', okJSON({ old: true }));
   const r = await sw.fire('/api/team/277'); assert.strictEqual(r.status, 503);
 });
 t('SW-08 server error (502 during a cold start) is passed through and NOT saved; the earlier good copy is not served', async () => {
@@ -69,7 +69,7 @@ t('SW-08 server error (502 during a cold start) is passed through and NOT saved;
   const sw = loadSW({ clock, net: async () => (mode === 'ok' ? okJSON({ good: 1 }) : new Response('{"error":"x"}', { status: 502 })) });
   await (await sw.fire('/api/team/277')).text(); mode = '502';
   const r = await sw.fire('/api/team/277'); assert.strictEqual(r.status, 502); assert.strictEqual(r.headers.get('X-SW-Stale'), null);
-  const saved = [...sw.stores.get('ss-v36').values()]; assert.strictEqual(saved.length, 1); assert.deepStrictEqual(JSON.parse(Buffer.from(saved[0].body).toString()), { good: 1 });
+  const saved = [...sw.stores.get('ss-v37').values()]; assert.strictEqual(saved.length, 1); assert.deepStrictEqual(JSON.parse(Buffer.from(saved[0].body).toString()), { good: 1 });
 });
 t('SW-09 /api/sync is never intercepted', async () => {
   const sw = loadSW({ clock: { t: Date.now() }, net: async () => okJSON({}) }); assert.strictEqual(sw.fire('/api/sync/status'), null);

@@ -132,6 +132,9 @@ app.get('/api/playoffs/:sport', wrap((req) => FEEDS.playoffs(feedSport(req))));
 app.get('/api/brackets', wrap(() => cached('brackets', 5 * 60e3, () => BRACKETS.compute())));
 app.get(['/api/grok-top25', '/api/jt-top25'], top25);
 app.get(['/api/grok-top25/history', '/api/jt-top25/history'], top25Hist);
+// v1.8.0 Bowl Tracker: JT Top 25 teams' bowl / CFP games from ESPN. ?sample=1 is honored only when BOWLS_SAMPLE=1 (dev/preview; never on Render).
+const BOWLS = require('./bowls')({ cached, fetchJSON, getJt: () => GROK.get(process.env.BOWLS_JT_DATE || '') }); // BOWLS_JT_DATE: QA-only pin of the JT run (never set on Render)
+app.get('/api/bowls', wrap((req) => BOWLS.build({ sample: !!req.query.sample })));
 app.get('/api/players/:sport', wrap((req) => { const s = sportOf(req); if (!['golf', 'tennis'].includes(s) && kindOf(s) !== 'event') throw bad('players: golf, tennis or event sports'); return SP.players(s); }));
 app.get('/api/game/:sport/:id', wrap((req) => { const s = sportOf(req); if (!s) throw bad('unknown sport'); if (!/^[a-z]{0,4}-?\d+$/.test(req.params.id)) throw bad('bad id'); return SP.gamecast(s, req.params.id).then((d) => WATCH.attach(s, d)); }));
 // v1.7.0 Scorekeeper: paper scorebook sheet built from the same ESPN summary play-by-play the Gamecast uses (server/scorecard.js).

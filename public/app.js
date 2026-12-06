@@ -1,19 +1,19 @@
-import { buildGroups, subGroups, leagueTeams, fullName } from './picker.js?v=36';
+import { buildGroups, subGroups, leagueTeams, fullName } from './picker.js?v=37';
 import { LEAGUE_MUTES, mutedSports, DEFAULTS, SPORTS, SPORT_IDS, allSportsFor, CORE, sportOfId, isAthleteId, loadSettings, saveSettings, migrate, onSettingsSaved, teamMatcher, buildMuteFilter, cluster, timeAgo, itemText, tokens, similar } from './lib.js';
 import { GROUPS as SPORT_GROUPS } from './catalog.js';
-import { renderGamecast, castTitle, castState, golfRow, tennisMatch, eventCard } from './gamecast.js?v=36';
+import { renderGamecast, castTitle, castState, golfRow, tennisMatch, eventCard } from './gamecast.js?v=37';
 import * as GA from './anim.js?v=18';
-import * as BPL from './bigplay.js?v=36';
-import { createSyncClient, formatCode, normalizeCode } from './sync.js?v=36';
+import * as BPL from './bigplay.js?v=37';
+import { createSyncClient, formatCode, normalizeCode } from './sync.js?v=37';
 import * as BD from './backdrop.js';
-import { scheduleSections, playerHero, playerTabs, playerBody } from './people.js?v=36';
+import { scheduleSections, playerHero, playerTabs, playerBody } from './people.js?v=37';
 import { applyTeamTheme, clearTeamTheme } from './teamtheme.js';
 import { watchButtons, PROVIDERS } from './watch.js';
-import { createLists, FEED as LIST_FEED } from './lists.js?v=36';
-import * as LOGOTONE from './logotone.js?v=36';
-import { search as fuzzySearch, scoreName } from './fuzzy.js?v=36';
-import * as HS from './hsfb.js?v=36';
-import { scorecardHTML } from './scorecard.js?v=36';
+import { createLists, FEED as LIST_FEED } from './lists.js?v=37';
+import * as LOGOTONE from './logotone.js?v=37';
+import { search as fuzzySearch, scoreName } from './fuzzy.js?v=37';
+import * as HS from './hsfb.js?v=37';
+import { scorecardHTML } from './scorecard.js?v=37';
 const LOGOS = LOGOTONE.install(document); // v1.5.0: measure each logo against the surface it sits on, outline the ones under 3:1
 
 // ---------------- state ----------------
@@ -697,6 +697,7 @@ async function viewRankingsBase(quick) {
   const rn = rt();
   const sp = S.sport; const lbl = SPI().tab4;
   if (sp === 'cfb' && (location.hash || '').startsWith('#/rankings/bracket')) return viewBracket(quick);
+  if (sp === 'cfb' && (location.hash || '').startsWith('#/rankings/bowls')) return viewBowls(quick); // MOCKUP: Bowl Tracker
   if (sp === 'cfb' && (location.hash || '').startsWith('#/rankings/grok/how')) return viewGrokHow(quick);
   if (sp === 'cfb' && (location.hash || '').startsWith('#/rankings/grok')) return viewGrok(quick);
   setBar(lbl);
@@ -747,7 +748,7 @@ async function viewRankingsBase(quick) {
   const poll = d.polls.find((p) => p.id === pollId) || d.polls[0];
   const ranks = poll.ranks.filter((r) => !mf.teamId(r.team.id)); const hiddenN = poll.ranks.length - ranks.length;
   view.innerHTML = LT('Rankings', `${esc(poll.headline || poll.name)}${poll.date ? ` · ${new Date(poll.date).toLocaleDateString()}` : ''}`) + `
-    <div class="toolbar sticky"><div class="seg">${d.polls.map((p) => `<button data-poll="${p.id}" class="${p.id === poll.id ? 'on' : ''}">${p.id === 'ap' ? 'AP Top 25' : p.id === 'usa' ? 'Coaches Poll' : esc(p.name)}</button>`).join('')}${sp === 'cfb' ? '<a class="seg-a grok-tab" href="#/rankings/grok">JT Top 25</a><a class="seg-a grok-tab br-tab" href="#/rankings/bracket">Bracket</a>' : ''}</div></div>
+    <div class="toolbar sticky"><div class="seg">${d.polls.map((p) => `<button data-poll="${p.id}" class="${p.id === poll.id ? 'on' : ''}">${p.id === 'ap' ? 'AP Top 25' : p.id === 'usa' ? 'Coaches Poll' : esc(p.name)}</button>`).join('')}${sp === 'cfb' ? '<a class="seg-a grok-tab" href="#/rankings/grok">JT Top 25</a><a class="seg-a grok-tab br-tab" href="#/rankings/bracket">Bracket</a><a class="seg-a grok-tab bw-tab" href="#/rankings/bowls">Bowls</a>' : ''}</div></div>
     ${hiddenN ? `<div class="notice">${hiddenN} muted team(s) hidden</div>` : ''}
     <div class="card panel">${ranks.map(rankRow).join('')}</div>
     ${poll.others.length ? `<h2>Others receiving votes</h2><p class="muted small">${poll.others.filter((o) => !mf.teamId(o.team.id)).map((o) => `<a href="#/team/${o.team.id}">${esc(o.team.location)}</a> ${o.points}`).join(' · ')}</p>` : ''}
@@ -935,12 +936,87 @@ async function viewGrok(quick) {
       <p class="gk-about">${JT_ABOUT}</p>
       <a class="gk-how" href="#/rankings/grok/how">How it’s calculated <span aria-hidden="true">→</span></a>
       <div class="gk-src"><span class="gk-tag grok">JT order</span><span class="gk-tag live">Live AP · Coaches${lp.cfpReleased ? ' · CFP' : ''} from ESPN</span>${lp.cfpReleased ? '' : '<span class="gk-tag">CFP rankings: not released</span>'}</div></div>
-    <div class="gk-sub"><div class="seg">${[['top', listSize === 25 ? 'Top 25' : `Top ${listSize}`], ['chart', 'Compare'], ['bracket', 'Bracket'], ['notes', 'Notes']].map(([k, n]) => `<button data-gt="${k}" class="${k === grokTab ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="gk-sub"><div class="seg">${[['top', listSize === 25 ? 'Top 25' : `Top ${listSize}`], ['chart', 'Compare'], ['bracket', 'Bracket'], ['bowls', 'Bowls'], ['notes', 'Notes']].map(([k, n]) => `<button data-gt="${k}" class="${k === grokTab ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${hist.length > 1 ? `<select id="gdate" class="btn" aria-label="Week">${hist.map((d) => `<option value="${d}" ${d === g.date ? 'selected' : ''}>${d}</option>`).join('')}</select>` : ''}</div>
     ${body}
     <p class="faint small">JT order from your weekly automation (data/grok-top25). AP, Coaches and CFP numbers are pulled live from ESPN and never estimated.</p>`;
-  view.querySelectorAll('[data-gt]').forEach((b) => (b.onclick = () => { tick(); if (b.dataset.gt === 'bracket') { location.hash = '#/rankings/bracket/jt'; return; } grokTab = b.dataset.gt; viewGrok(true); }));
+  view.querySelectorAll('[data-gt]').forEach((b) => (b.onclick = () => { tick(); if (b.dataset.gt === 'bracket') { location.hash = '#/rankings/bracket/jt'; return; } if (b.dataset.gt === 'bowls') { location.hash = '#/rankings/bowls'; return; } grokTab = b.dataset.gt; viewGrok(true); }));
   const sel = $('#gdate'); if (sel) sel.onchange = () => { grokDate = sel.value === hist[0] ? '' : sel.value; viewGrok(true); };
+}
+
+// ---------------- Bowl Tracker (v1.8.0): JT Top 25 teams with their bowl / CFP game, from /api/bowls (ESPN postseason scoreboard, matched by ESPN team id) ----------------
+let bwFilter = 'all';
+const MT = 'America/Denver';
+const bwWhen = (iso) => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return '';
+  const day = d.toLocaleDateString('en-US', { timeZone: MT, weekday: 'short', month: 'short', day: 'numeric' });
+  const tm = d.toLocaleTimeString('en-US', { timeZone: MT, hour: 'numeric', minute: '2-digit' });
+  return `${day} · ${tm} MT`; };
+const bwBadge = (name, color) => `<span class="bw-badge" style="--tc:#${esc(color || '8b95a3')}">${esc(/^sample/i.test(name || '') ? 'S' : (name || '?').charAt(0))}</span>`;
+const bwOrank = (o) => (o && o.jtRank ? `JT #${o.jtRank}` : o && o.rank ? `#${o.rank}` : '');
+const bwDone = (r) => r.game.state === 'post' && !!r.game.score;
+function bwRow(r, sample) {
+  const g = r.game; const i = r.info || {};
+  const head = `<span class="gk-rank">${r.rank}</span><img crossorigin="anonymous" src="${esc(gLogo(r.info))}" alt="" loading="lazy" />`;
+  const nm = `<b>${esc(i.short || r.team)}</b><span class="rec">${esc(r.record || '')}</span>`;
+  if (g.placeholder) return `<div class="bw-row ph" data-st="pre" style="--tc:#${esc(i.color || '888')}">${head}<div class="bw-body"><div class="bw-nm">${nm}<span class="gk-tag bw-tag">Placeholder</span></div>
+    <div class="bw-game">Bowl or CFP game: <b>TBA</b> · announced Dec 6</div><div class="bw-meta">Opponent, date, time and TV will appear once ESPN lists the game.</div></div></div>`;
+  const o = g.opp || {}; const orank = bwOrank(o);
+  const done = bwDone(r); const live = !!g.live;
+  const opp = `<span class="bw-opp"><span class="bw-vs">vs</span> ${o.logo ? `<img crossorigin="anonymous" src="${esc(isDark() ? o.logoDark || o.logo : o.logo)}" alt="" loading="lazy" />` : bwBadge(o.short, o.color)} <b>${esc(o.short || 'TBD')}</b>${orank ? ` <span class="bw-orank">${esc(orank)}</span>` : ''}</span>`;
+  const right = done ? `<span class="bw-res ${g.result === 'W' ? 'w' : 'l'}"><b>${g.result}</b><span>${g.score.us}–${g.score.them}</span></span>`
+    : live ? `<span class="bw-res lv"><b>${g.score ? `${g.score.us}–${g.score.them}` : ''}</b><span>${esc(g.detail || '')}</span></span>` : '';
+  const tags = (sample ? '<span class="gk-tag bw-tag smp">Sample</span>' : '') + (live ? '<span class="gk-tag live bw-tag bw-livetag">Live</span>' : '')
+    + (g.state === 'postponed' ? '<span class="gk-tag bw-tag warn">Postponed</span>' : '') + (g.state === 'canceled' ? '<span class="gk-tag bw-tag warn">Canceled</span>' : '') + (g.cfp ? '<span class="gk-tag grok bw-tag">CFP</span>' : '');
+  const note = g.state === 'postponed' ? '<div class="bw-meta">Postponed. ESPN has not listed a new date yet; the date below is the original.</div>' : g.state === 'canceled' ? '<div class="bw-meta">Canceled. This game will not be played and is not counted in the record.</div>' : '';
+  const earlier = (g.earlier || []).map((e) => `<div class="bw-earlier"><b class="${e.result === 'W' ? 'w' : 'l'}">${esc(e.result)}</b> ${e.score ? `${e.score.us}–${e.score.them} ` : ''}vs ${esc(e.opp && e.opp.short)}${bwOrank(e.opp) ? ` (${esc(bwOrank(e.opp))})` : ''} · ${esc(e.bowl)}</div>`).join('');
+  return `<div class="bw-row ${done ? 'done' : ''} ${live ? 'live' : ''} ${sample ? 'smp' : ''} ${g.state === 'canceled' ? 'off' : ''}" data-st="${live ? 'live' : done ? 'post' : g.state === 'canceled' ? 'canceled' : 'pre'}" style="--tc:#${esc(i.color || '888')}">${head}<div class="bw-body"><div class="bw-nm">${nm}${tags}</div>
+    <div class="bw-game">${esc(g.bowl)}</div><div class="bw-opline">${opp}</div>
+    <div class="bw-meta">${esc(bwWhen(g.date))}${g.network ? ` · ${esc(g.network)}` : ''}${g.venue ? ` · ${esc(g.venue)}` : ''}</div>${note}${earlier}</div>${right}</div>`;
+}
+function bwSummary(d) {
+  const s = d.summary; const n = d.rows.length; const rec = (x) => `${x.w}-${x.l}`;
+  const extra = [s.live ? `<span>In progress <b>${s.live}</b></span>` : '', s.postponed ? `<span>Postponed <b>${s.postponed}</b></span>` : '', s.canceled ? `<span>Canceled <b>${s.canceled}</b></span>` : ''].join('');
+  if (!s.played) return `<div class="card bw-sum"><div class="gk-kicker">JT Top ${n} in bowls</div><div class="bw-big">No results yet</div>
+    <div class="bw-stats"><span>Matchups listed <b>${d.realMatched} of ${n}</b></span><span>Results in <b>0</b></span>${extra}</div>
+    <p class="faint small">The record appears here after the first ranked JT team plays. It counts bowl and CFP games only.</p></div>`;
+  return `<div class="card bw-sum"><div class="gk-kicker">JT Top ${n} in bowls</div><div class="bw-big">${rec(s)}<span class="bw-of">${s.played} result${s.played === 1 ? '' : 's'} in</span></div>
+    <div class="bw-stats"><span>Top 12 <b>${rec(s.top12)}</b></span><span>Beat a higher-ranked opponent <b>${s.beatHigher}</b></span>${extra}</div>
+    <p class="faint small">Counts bowl and CFP games only; postponed and canceled games are not counted. “Higher-ranked” uses the opponent’s JT rank if it is in the JT ranking, otherwise its ESPN poll rank. A game between two JT teams counts as one win and one loss.</p></div>`;
+}
+function bwCalendar(d) {
+  const days = []; for (const s of d.calendar) { const k = new Date(s.date).toLocaleDateString('en-US', { timeZone: MT, weekday: 'short', month: 'short', day: 'numeric' }); (days[days.length - 1]?.k === k ? days[days.length - 1].l : (days.push({ k, l: [] }), days[days.length - 1].l)).push(s); }
+  const side = (x) => (x ? `<b>${esc(x.short)}</b>${x.espnRank ? ` <span class="bw-orank">#${x.espnRank}</span>` : ''}${x.score != null ? ` <span class="bw-sc">${x.score}</span>` : ''}` : '<span class="faint">TBD</span>');
+  const flag = (s) => (s.state === 'in' ? ' <span class="gk-tag live bw-tag bw-livetag">Live</span>' : s.state === 'postponed' ? ' <span class="gk-tag bw-tag warn">Postponed</span>' : s.state === 'canceled' ? ' <span class="gk-tag bw-tag warn">Canceled</span>' : s.state === 'post' ? ' <span class="gk-tag bw-tag">Final</span>' : '');
+  return `<p class="faint small">Every bowl and CFP game on ESPN’s postseason calendar, times in Mountain Time. Teams show once ESPN lists them; until then they read TBD.</p>` + days.map((dy) => `<h2 class="bw-day">${esc(dy.k)}</h2><div class="card bw-cal">${dy.l.map((s) => `<div class="bw-slot" data-st="${esc(s.state)}"><div class="bw-game">${esc(s.name)}${s.cfp ? ' <span class="gk-tag grok bw-tag">CFP</span>' : ''}${flag(s)}</div>
+      <div class="bw-opline">${side(s.a)} <span class="bw-vs">vs</span> ${side(s.b)}</div><div class="bw-meta">${esc(new Date(s.date).toLocaleTimeString('en-US', { timeZone: MT, hour: 'numeric', minute: '2-digit' }))} MT${s.network ? ` · ${esc(s.network)}` : ''}${s.venue ? ` · ${esc(s.venue)}` : ''}${s.state === 'in' && s.detail ? ` · ${esc(s.detail)}` : ''}</div></div>`).join('')}</div>`).join('');
+}
+async function viewBowls(quick) {
+  const rn = rt(); const sample = /[?&]sample=1/.test(location.hash || ''); // honored by the server only when BOWLS_SAMPLE=1 (dev); production always answers with real data
+  setBar('Bowl Tracker', { back: '#/rankings/grok' });
+  if (!quick) paint(LT('Bowl Tracker', SK.sub()) + SK.rows(10));
+  const path = `/api/bowls${sample ? '?sample=1' : ''}`;
+  let d; try { d = await api(path, 10e3); } catch (e) { if (isStale(rn)) return; scheduleRefresh(false); view.innerHTML = LT('Bowl Tracker') + errBox(e); return; }
+  if (isStale(rn)) return;
+  const my = myTeamIds(); const post = d.rows.filter(bwDone).length; const liveN = d.rows.filter((r) => r.game.live).length;
+  if (bwFilter === 'live' && !liveN) bwFilter = 'all';
+  const pick = { all: () => true, live: (r) => r.game.live, upcoming: (r) => !bwDone(r) && !r.game.live && r.game.state !== 'canceled', final: bwDone };
+  const rows = d.rows.filter(pick[bwFilter] || pick.all);
+  const upN = d.rows.filter(pick.upcoming).length;
+  const chips = [['all', `All ${d.rows.length}`], ...(liveN ? [['live', `Live ${liveN}`]] : []), ['upcoming', `Upcoming ${upN}`], ['final', `Final ${post}`], ['cal', 'Calendar']];
+  const body = bwFilter === 'cal' ? bwCalendar(d) : `<div class="card bw-list">${rows.map((r) => bwRow(r, d.sample).replace('class="bw-row', `class="bw-row ${my.has(r.info?.id) ? 'mine' : ''}`)).join('') || '<div class="empty">No games in this view yet.</div>'}</div>`;
+  view.innerHTML = `<div class="card gk-hero"><div class="gk-kicker">Postseason · JT Top ${d.rows.length} of ${new Date(d.jtDate + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</div><h1 class="gk-title">Bowl Tracker</h1>
+      <p class="gk-about">Each ranked JT team’s bowl or CFP game: opponent, date, time and TV. Scores, finals and a running record fill in as the games are played.</p>
+      <div class="gk-src"><span class="gk-tag grok">JT order</span><span class="gk-tag live">Games from ESPN</span>${d.anyLive ? '<span class="gk-tag live bw-livetag">Live now · refreshing</span>' : ''}</div></div>
+    ${d.sample ? '<div class="card bw-banner" role="note"><b>Sample results for preview, not real.</b> These opponents, scores and bowls are made up to show how finals and the record look.</div>' : ''}
+    <div class="gk-sub"><div class="seg">${[['top', 'Top 25'], ['chart', 'Compare'], ['bracket', 'Bracket'], ['bowls', 'Bowls'], ['notes', 'Notes']].map(([k, n]) => `<button data-gt="${k}" class="${k === 'bowls' ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+    ${bwSummary(d)}
+    <div class="bw-chips" role="tablist">${chips.map(([k, n]) => `<button class="bw-chip ${k === bwFilter ? 'on' : ''}" data-bf="${k}">${n}</button>`).join('')}</div>
+    ${body}
+    ${updatedLine(path, d)}
+    <p class="faint small">Source: ${esc(d.source)}. ${d.sample ? '' : `ESPN lists ${d.calendarCount} bowl and CFP games; ${d.calendarWithTeams} have teams assigned so far, and ${d.realMatched} of the ${d.rows.length} JT teams have a game listed. The rest show as placeholders.`}</p>`;
+  view.querySelectorAll('[data-gt]').forEach((b) => (b.onclick = () => { tick(); const k = b.dataset.gt; if (k === 'bowls') return; if (k === 'bracket') { location.hash = '#/rankings/bracket/jt'; return; } grokTab = k; location.hash = '#/rankings/grok'; }));
+  view.querySelectorAll('[data-bf]').forEach((b) => (b.onclick = () => { tick(); bwFilter = b.dataset.bf; viewBowls(true); }));
+  scheduleRefresh(!!d.anyLive, 10e3); // same live refresh as Gamecast: every 10 s while any game is live, none otherwise
 }
 
 // ---------------- Gamecast ----------------
@@ -1633,7 +1709,7 @@ function openOnboarding(start = 0) {
       <div class="dots">${rep(STEPS, (i) => `<button class="dot" data-go="${i}" aria-label="Step ${i + 1}"></button>`)}</div>
       <button class="onb-link" data-nav="skip">Skip</button></div>
     <div class="onb-viewport"><div class="onb-track">
-      <section class="slide s-welcome"><div class="hero-logo mark"><img src="/icons/mark-192.png?v=36" alt="" /></div>
+      <section class="slide s-welcome"><div class="hero-logo mark"><img src="/icons/mark-192.png?v=37" alt="" /></div>
         <h1>Old School <b>Sports</b></h1><p class="pitch">Scores, Gamecast and headlines from many outlets for just the sports you pick — football, baseball, basketball, hockey, soccer, golf, tennis, MMA and racing — without the hot takes, ads, or leagues you didn’t ask for.</p>
         <ul class="feat"><li><span class="fi">🏈</span><div><b>Your teams and players first</b><small>Games, Gamecast, leaderboards and news for who you pick.</small></div></li>
           <li><span class="fi">📰</span><div><b>Many sources, side by side</b><small>See how different outlets cover the same story.</small></div></li>
@@ -1915,7 +1991,7 @@ function liveTick() {
   route(true);
 }
 // v1.7.2: data that a live refresh / reopen must refetch (team pages and schedules too, not just scoreboards and games)
-const LIVE_KEYS = /^\/api\/(scoreboard|game|scorecard|team\/|schedule\/)/;
+const LIVE_KEYS = /^\/api\/(scoreboard|game|scorecard|team\/|schedule\/|bowls)/;
 function scheduleRefresh(live, ms = 15e3) {
   clearInterval(refreshTimer); refreshLive = !!live;
   if (live) refreshTimer = setInterval(liveTick, ms);
