@@ -30,9 +30,9 @@ t('FCL-04 "Updated <time>" on scores (team, events, golf, tennis) and the team s
   for (const s of ["updatedLine(sbPath(sp), eb)", "updatedLine(sbPath('golf'), gb)", "updatedLine(sbPath('tennis'), tb)", 'updatedLine(`/api/schedule/team/${encodeURIComponent(id)}`, sd)', 'updatedLine(`/api/team/${id}`, d)']) assert.ok(app.includes(s), s);
   assert.ok(/timeZoneName: 'short'/.test(app));
 });
-t('FCL-05 versions: package 1.8.0, SW ss-v37, ?v=37 everywhere, no ?v=32 left', () => {
-  assert.strictEqual(pkg.version, '1.8.0'); assert.ok(/'ss-v37'/.test(sw));
-  assert.ok(/app\.js\?v=37/.test(idx) && /styles\.css\?v=37/.test(idx) && /app\.js\?v=37/.test(sw));
+t('FCL-05 versions: package 1.8.1, SW ss-v38, ?v=38 everywhere, no ?v=32 left', () => {
+  assert.strictEqual(pkg.version, '1.8.1'); assert.ok(/'ss-v38'/.test(sw));
+  assert.ok(/app\.js\?v=38/.test(idx) && /styles\.css\?v=38/.test(idx) && /app\.js\?v=38/.test(sw));
   for (const f of fs.readdirSync(new URL('../public/', import.meta.url))) if (/\.(js|html)$/.test(f)) assert.ok(!/\?v=32\b/.test(fs.readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8')), f);
 });
 console.log(`fresh-client.test: ${n} cases passed`);

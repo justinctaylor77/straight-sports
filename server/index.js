@@ -101,26 +101,19 @@ const GROK = require('./grok')({ getTeams: () => SP.getTeams('cfb'), getPolls: c
 const top25 = wrap(async (req) => {
   const d = await GROK.get(req.query.date ? String(req.query.date) : '');
   if (!d) { const e = new Error('no JT Top 25 run for that date'); e.status = 404; throw e; }
-  return { ...d, bracket: require('./brackets').legacyBracket(d) }; // `bracket` only for older app versions still open on phones
+  return d;
 });
 const top25Hist = (req, res) => res.json({ dates: GROK.history() });
-// ---------- 12-team CFP brackets: JT Top 25, AP Top 25, official CFP rankings (see server/brackets.js) ----------
-const CORE = 'https://sports.core.api.espn.com/v2/sports/football/leagues/college-football';
+// ---------- Official 12-team CFP bracket (ESPN CFP seedings + postseason scoreboard; see server/brackets.js) ----------
+const CFP_SB = process.env.CFP_ESPN_URL || `${ESPN}/scoreboard?seasontype=3&groups=80&limit=200`;
+let cfpLive = false; // short cache while a CFP game is on
 const BRACKETS = require('./brackets')({
   getTeams: () => SP.getTeams('cfb'),
-  getJt: () => GROK.get(''),
-  getRawRankings: () => cached('rankings:raw', 5 * 60e3, () => fetchJSON(`${ESPN}/rankings`)),
-  // Fallback if the site feed lags: ESPN core API ranking for this week (CFP committee rankings are type "cfp").
-  getCoreCfp: (raw) => cached('rankings:core-cfp', 10 * 60e3, async () => {
-    const y = raw.latestSeason && raw.latestSeason.year; const w = raw.latestWeek && raw.latestWeek.number; if (!y || !w) return null;
-    const list = await fetchJSON(`${CORE}/seasons/${y}/types/2/weeks/${w}/rankings?lang=en&region=us`);
-    for (const it of list.items || []) {
-      const d = await fetchJSON(String(it.$ref).replace(/^http:/, 'https:')).catch(() => null);
-      if (!d || d.type !== 'cfp' || !(d.ranks || []).length) continue;
-      return { type: 'cfp', name: d.name, headline: d.headline, date: d.date, occurrence: d.occurrence,
-        ranks: d.ranks.map((x) => ({ current: x.current, recordSummary: x.record && x.record.summary, team: { id: String((String(x.team && x.team.$ref).match(/teams\/(\d+)/) || [])[1] || '') } })) };
-    }
-    return null;
+  getRawRankings: () => cached('rankings:raw', 60e3, () => fetchJSON(`${ESPN}/rankings`)),
+  getPostseason: () => cached('cfp:postseason', cfpLive ? 10e3 : 60e3, async () => {
+    const d = process.env.BRACKETS_FIXTURE ? JSON.parse(require('fs').readFileSync(process.env.BRACKETS_FIXTURE, 'utf8')) : await fetchJSON(CFP_SB);
+    cfpLive = (d.events || []).some((e) => /College Football Playoff/.test(JSON.stringify((e.competitions || [{}])[0].notes || [])) && ((e.status || {}).type || {}).state === 'in');
+    return d;
   }),
 });
 // Rankings & Brackets for every sport (server/feeds.js): JT top lists + championship / playoff views
@@ -129,7 +122,7 @@ const feedSport = (req) => { const s = String(req.params.sport || ''); if (!FEED
 app.get('/api/lists', wrap(() => FEEDS.index()));
 app.get('/api/lists/:sport', wrap((req) => FEEDS.list(feedSport(req))));
 app.get('/api/playoffs/:sport', wrap((req) => FEEDS.playoffs(feedSport(req))));
-app.get('/api/brackets', wrap(() => cached('brackets', 5 * 60e3, () => BRACKETS.compute())));
+app.get('/api/brackets', wrap(() => cached('brackets', cfpLive ? 10e3 : 60e3, () => BRACKETS.compute())));
 app.get(['/api/grok-top25', '/api/jt-top25'], top25);
 app.get(['/api/grok-top25/history', '/api/jt-top25/history'], top25Hist);
 // v1.8.0 Bowl Tracker: JT Top 25 teams' bowl / CFP games from ESPN. ?sample=1 is honored only when BOWLS_SAMPLE=1 (dev/preview; never on Render).

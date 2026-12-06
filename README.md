@@ -7,7 +7,7 @@ A customizable, low-bias sports app (installable PWA). Out of the box it covers 
 - Straight news only: opinion, betting and hot-take pieces filtered out; mute teams, players, keywords and outlets
 - Follow teams **and players in every sport** (search by name or browse league → division/conference → roster). Followed teams/players are pinned first in scores, highlighted in Gamecast and boosted in news; settings stay on your device (localStorage), no account
 - Dynamic backdrop: sport artwork tinted with the sport's accent, team colors + logo on team pages, the two teams split diagonally in Gamecast, player flags/headshots for golf, tennis and event sports. Respects `prefers-reduced-motion`.
-- **Grok Top 25** tab in CFB rankings, with a comparison chart against the live AP/Coaches/CFP polls and a Playoff Bracket page (JT, AP projected, official CFP)
+- **Grok Top 25** tab in CFB rankings, with a comparison chart against the live AP/Coaches/CFP polls and the official 12-team CFP bracket page (seeds, sites, times, TV, scores)
 
 Data comes from ESPN's public JSON feeds and public RSS feeds. No API keys are used.
 
@@ -62,7 +62,7 @@ Input schema (`run.json`):
     "risersFallers": "Biggest risers in the hybrid view are…",
     "apVsGrok": "AP has Miami #1, …",      // optional; if Grok writes one combined paragraph, omit it and the script reuses risersFallers
     "nextWeek": "Week 8 features Utah vs. Houston, …",
-    "cfpOutlook": "Projected byes: Ohio State …"   // shown as "Grok's CFP outlook"; the bracket is computed separately by /api/brackets
+    "cfpOutlook": "Projected byes: Ohio State …"   // shown as "Grok's CFP outlook"; the CFP bracket is separate, see /api/brackets
   }
 }
 ```
@@ -71,15 +71,17 @@ Notes keys must be one of the four above and must be strings. Any that are missi
 
 The script adds `prev`, `move` (number, `"new"` or `null` for the first week), `previous` and `droppedOut`.
 
-`GET /api/grok-top25[?date=YYYY-MM-DD]` returns the stored run with each team resolved to ESPN team info, its conference and `live: { ap, coaches, cfp }`, plus `livePolls` and `history`. (The projected bracket moved to `/api/brackets`, see below.)
+`GET /api/grok-top25[?date=YYYY-MM-DD]` returns the stored run with each team resolved to ESPN team info, its conference and `live: { ap, coaches, cfp }`, plus `livePolls` and `history`. (The old JT bracket is gone; the only bracket is the official CFP one at `/api/brackets`, see below.)
 
-## Playoff bracket (Rankings → Bracket, `#/rankings/bracket/{jt|ap|cfp}`)
+## CFP bracket (Rankings → Bracket, `#/rankings/bracket`)
 
-`GET /api/brackets` (cached 5 min) returns three 12-team brackets, each with `source`, `generatedAt`, `label` and `bracket`: **My Bracket (JT)** from the latest JT Top 25, **AP Projected** from the AP Top 25 in ESPN's rankings feed, and **Official CFP** from ESPN's CFP committee ranking (matched by `type: "cfp"` or a "Playoff"/"CFP" name; falls back to the ESPN core API). Until the committee publishes, `cfp.status` is `"pending"` with the next release date from the CFP's published schedule (`CFP_SCHEDULE` in `server/brackets.js`); it fills in on its own once ESPN has the ranking. Logic lives in `server/brackets.js`.
+`GET /api/brackets` (cached 60 s, 10 s while a CFP game is live) returns **only the official 12-team College Football Playoff bracket** (`id: "cfp"`); the JT and AP projected brackets were removed in v1.8.1. It is built from ESPN, never projected:
 
-Rules implemented (2026-27 CFP, per collegefootballplayoff.com): ACC, Big 12, Big Ten and SEC champions + the highest-ranked Group of 6 team + Notre Dame (if ranked in the top 12) get automatic bids; the next highest-ranked teams fill out the 12. Seeds follow ranking order (an automatic qualifier outside the top 12 takes the last seeds) and seeds 1-4 get byes; byes are no longer reserved for conference champions. First round 5v12, 6v11, 7v10, 8v9 at the higher seed; quarterfinals 1 v 8/9, 2 v 7/10, 3 v 6/11, 4 v 5/12. Conference champions are not decided in October, so a Power 4 conference's projected champion is its highest-ranked team in that ranking.
+- **Seeds:** ESPN's "College Football Playoff Seedings" ranking (`/rankings`, type `tournament`, 12 teams, seed = rank), released on Selection Day.
+- **Games:** ESPN's postseason scoreboard (`scoreboard?seasontype=3&groups=80`), the 11 CFP games with seeds (`curatedRank`), site, date, TV network and score. First round 5v12, 6v11, 7v10, 8v9 on campus (higher seed hosts); quarterfinals 1 v 8/9 (Peach), 2 v 7/10 (Fiesta), 3 v 6/11 (Cotton), 4 v 5/12 (Rose); semifinals Orange (Peach winner v Rose winner) and Sugar (Fiesta winner v Cotton winner); title game at Allegiant Stadium (2026-27 structure from collegefootballplayoff.com).
+- The two ESPN sources are cross-checked (`bracket.verified`). A later-round slot is filled from ESPN's teams if set, else from the winner of a completed feeder game, else reads "Winner of …". If ESPN has neither seedings nor seeded games the status is `"pending"` with the committee's release dates; nothing is shown from a projection.
 
-Test with a mocked CFP payload: `BRACKETS_MOCK_CFP=tests/fixtures/mock-cfp.json PORT=8798 node server/index.js` (shows a TEST DATA banner; never set this in production).
+Old links `#/rankings/bracket/jt|ap|cfp` open the same page. Test with edited ESPN-shaped events: `node scripts/make-cfp-fixture.js /tmp/cfp.json live; BRACKETS_FIXTURE=/tmp/cfp.json PORT=8792 node server/index.js` (made-up results; local only, never set on Render).
 
 ## Big plays, account sync, tab/data fix (v1.4.0)
 
@@ -135,7 +137,7 @@ Hub: `#/rankings/lists`. Per sport: `#/rankings/list/<sport>` (Top list) and `#/
 
 ```bash
 node tests/migrate.test.mjs                 # saved settings survive upgrades unchanged
-node tests/brackets.test.js                 # 12-team bracket rules + CFP payload detection
+node tests/brackets.test.js                 # official CFP bracket (real Selection Day ESPN data) + Bowl Tracker agreement
 node tests/sw-offline.test.js               # v1.7.2: service worker offline handling (simulated network)
 npm test                                    # every tests/*.test.js|mjs suite
 bash scripts/qa-v27.sh                      # v1.7.2 full local QA (servers + headless Chrome) → docs/qa-results-v27.json

@@ -1601,3 +1601,16 @@ tbody tr:first-child .sc-s { }
 .gk-sub .seg::-webkit-scrollbar { display: none; }
 @media (max-width: 480px) { .gk-sub .seg button { padding: 7px 8px; font-size: 13.5px; } .gk-sub #gdate { flex: 1 1 100%; width: 100%; } }
 .gk-also { margin-bottom: 20px; }
+
+/* v1.8.1: official CFP bracket cards show round, date/time/TV and site above the two teams, plus scores and Final / Live tags */
+.br-grid { grid-template-columns: repeat(4, 252px); }
+.br-game .host { text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--muted); line-height: 1.3; padding: 7px 10px 6px; }
+.br-game .host .hh { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.br-game .host .hh b { font-family: var(--display); text-transform: uppercase; letter-spacing: .05em; font-size: 13px; color: var(--text); }
+.br-game .host .site { color: var(--faint); font-size: 11.5px; }
+.bt .sc { flex: none; min-width: 26px; text-align: right; font-family: var(--display); font-weight: 800; font-size: 20px; }
+.bt:not(.win) .sc { color: var(--muted); font-weight: 600; }
+.br-game .tg { font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; border-radius: 5px; background: var(--chip); color: var(--muted); flex: none; }
+.br-game .tg.fin { background: var(--chip); color: var(--text); }
+.br-game .tg.live { background: var(--live); color: var(--accent-ink); }
+.br-game[data-st="post"] .bt:not(.win):not(.tbd) { opacity: .7; }

@@ -3,6 +3,29 @@
 Releases get a vintage-sports nickname plus a version label (service-worker cache version in parentheses).
 
 
+## v1.8.1 "CFP bracket fix" (ss-v38) — 2026-12-06
+
+**LOCAL ONLY: branch `fix/cfp-bracket-only`, not merged, not pushed, not deployed** (waiting for Justin's approval of the QA report). Live is v1.8.0 (ss-v37). Report: `QA-REPORT-cfp-bracket-1.8.1.md`.
+
+### Fixed
+- **The CFP bracket was wrong.** It applied the format to the committee's Top 25 (a projection), and the committee's Top 25 has no Group of 6 team in it. The official 12th seed is Boise State (the highest-ranked Group of 6 team, unranked in the Top 25, so it takes the last seed); the old page put USC (the committee's #12, "first team out") there instead. It also showed no sites, dates, times, TV or scores, and guessed "Bowl pairings can differ".
+- The bracket is now **the official one as ESPN publishes it**: seeds from ESPN's "College Football Playoff Seedings" ranking, and every game (4 first-round games on campus, 4 quarterfinals at the Fiesta / Cotton / Peach / Rose, the Orange and Sugar semifinals, the title game at Allegiant Stadium) from ESPN's postseason scoreboard, with date and time (Mountain Time), TV network and site. Semifinals: Orange = Peach winner v Rose winner, Sugar = Fiesta winner v Cotton winner (CFP bracket page + CBS Sports). The two ESPN sources are cross-checked and a disagreement is shown on the page.
+- **Results flow through:** scores, Live / Final / Postponed tags, and winners carry into the next round as ESPN reports them (an open slot reads "Winner of …"). The page refreshes every 10 s while a CFP game is live and on reopen; the server cache is 60 s (10 s while live).
+- Until ESPN lists the 12 seeded teams the page says "Not released yet" (with the committee's release dates) instead of showing a projection.
+
+### Removed
+- **My Bracket (JT projection) and AP Projected bracket**, everywhere: the `jt` and `ap` builds in `/api/brackets` (which now returns only the official CFP bracket), the My Bracket / AP Projected / Official CFP picker, the "My bracket (JT) · AP projected · Official CFP" promo text, the "projected bracket" section in "How it's calculated", the old `bracket` compatibility field in `/api/grok-top25` (it only served app versions older than ss-v22, long replaced), the committee-ranking projection and its mock (`BRACKETS_MOCK_CFP`, `tests/fixtures/mock-cfp.json`).
+- Kept: the JT Top 35 list, Compare, Bowls and Notes (including JT's own written CFP outlook text).
+
+### Changed
+- The **Bracket** sub-tab under the JT rankings (and the Bracket link in the Rankings toolbar) opens the CFP bracket at `#/rankings/bracket`; the page carries the same Top N / Compare / Bracket / Bowls / Notes tab row. Old `#/rankings/bracket/jt|ap|cfp` links land on the same page. Home/Rankings promo now reads "CFP Bracket".
+- Bowl Tracker CFP rows already come from the same ESPN games and agree with the bracket (checked by test BR-11 and QA case CB-18).
+
+### Tests
+- `tests/brackets.test.js` rewritten (13 groups): official field from the real Selection Day ESPN data, first-round / quarterfinal / semifinal / title games, tags, source cross-check, no-seedings and not-released cases, results flowing, live / postponed, later-round teams placed by seed, Bowl Tracker agreement. New fixture `tests/fixtures/cfp-espn-real-2026-12-06.json`.
+- `scripts/qa-v29.js` / `.sh`: the full v1.8.0 suite (versions bumped) plus CB-* cases (API vs an independent ESPN fetch, 390 px and desktop, light and dark, tab row, old links, result states on a TEST fixture via `scripts/make-cfp-fixture.js`, Bowl Tracker agreement).
+- Versions: package 1.8.1, SW ss-v38, `?v=38` on all shell assets.
+
 ## v1.8.0 "Bowl Tracker" (ss-v37) — 2026-12-06
 
 **LOCAL ONLY: not merged to main, not pushed, not deployed** (branch `mockup/bowl-tracker`, waiting for Justin's approval of the QA report). Live is ss-v36 (v1.7.2 code + the final JT Top 35 data). Report: `QA-REPORT-bowl-tracker-1.8.0.md`.

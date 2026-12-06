@@ -1,84 +1,96 @@
-// 12-team CFP bracket rules + CFP detection. Run: node tests/brackets.test.js
-const assert = require('assert');
-const fs = require('fs'); const path = require('path');
-const { buildBracket, rowsFromEspnRanking, isCfp, legacyBracket } = require('../server/brackets');
+// v1.8.1 official CFP bracket (server/brackets.js): built from ESPN's CFP seedings + postseason scoreboard, never a projection.
+// Uses ESPN's real data as saved on Selection Day (2026-12-06) plus edited copies for results. Run: node tests/brackets.test.js
+const assert = require('assert'); const fs = require('fs'); const path = require('path');
+const BR = require('../server/brackets'); const BW = require('../server/bowls'); const { makeResolver } = require('../server/teamResolve');
+const FX = path.join(__dirname, 'fixtures'); const J = (f) => JSON.parse(fs.readFileSync(path.join(FX, f), 'utf8'));
+const REAL = J('cfp-espn-real-2026-12-06.json'); const teams = J('teams-2026-10-28.json').cfb;
+const seedings = REAL.rankings.find((r) => r.type === 'tournament'); const committee = REAL.rankings.find((r) => r.type === 'cfp');
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const build = (events = REAL.events, sd = seedings) => BR.buildOfficial({ seedings: sd, teams, events });
+let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.error('FAIL', name); throw e; } };
+const nm = (side) => (side.team ? `${side.team.seed}${side.team.short}` : side.placeholder);
 
-let n = 0;
-const mk = (list) => list.map(([name, conf, id], i) => ({ order: i + 1, rank: i + 1, id: id || `t${i}`, name, short: name, conference: conf, record: '1-0' }));
-const seedNames = (b) => b.seeds.map((s) => s.short);
-const t = (name, fn) => { fn(); n++; };
-
-t('top 12 with 4 P4 champs + G6 + ND: seeds follow rank, top 4 get byes', () => {
-  const rows = mk([['A', 'Big Ten'], ['B', 'SEC'], ['A2', 'Big Ten'], ['C', 'ACC'], ['D', 'Big 12'], ['E', 'SEC'], ['F', 'SEC'], ['G', 'Big Ten'], ['H', 'ACC'], ['I', 'Big 12'], ['J', 'Sun Belt'], ['K', 'SEC'], ['L', 'SEC']]);
-  const b = buildBracket(rows);
-  assert.strictEqual(b.seeds.length, 12);
-  assert.deepStrictEqual(b.seeds.map((s) => s.bye), [true, true, true, true, false, false, false, false, false, false, false, false]);
-  assert.strictEqual(b.seeds[0].short, 'A'); assert.strictEqual(b.seeds[0].type, 'champ');
-  assert.strictEqual(b.seeds[2].type, 'atlarge'); // A2 is not a projected champion
+t('BR-01 field = ESPN seedings: Georgia, Utah, Notre Dame, Wake Forest byes; Boise State (outside the committee top 25) is the 12 seed, not USC', () => {
+  const b = build(); assert.deepStrictEqual(b.seeds.map((s) => s.short), ['Georgia', 'Utah', 'Notre Dame', 'Wake Forest', 'Texas', 'Tennessee', 'Miami', 'BYU', 'Indiana', 'Texas Tech', 'Iowa', 'Boise State']);
+  assert.deepStrictEqual(b.seeds.map((s) => s.bye), [true, true, true, true, ...Array(8).fill(false)]);
+  assert.ok(!b.seeds.some((s) => s.short === 'USC')); assert.strictEqual(committee.ranks[11].team.location, 'USC'); // the committee's #12 is the first team out
 });
-t('an auto-qualifier ranked outside the top 12 takes the last seed and bumps the 12th-ranked team', () => {
-  const list = []; for (let i = 0; i < 11; i++) list.push([`P${i}`, 'SEC']);
-  list.push(['Z', 'SEC']); list.push(['Y', 'Big Ten']); list.push(['X', 'ACC']); list.push(['W', 'Big 12']); list.push(['V', 'MAC']);
-  const rows = mk(list);
-  const b = buildBracket(rows);
-  assert.strictEqual(b.seeds[11].short, 'V'); assert.strictEqual(b.seeds[11].type, 'g6');
-  assert.ok(!seedNames(b).includes('Z'));
-  assert.strictEqual(b.out[0].short, 'P8'); assert.match(b.out[0].reason, /bumped/);
-  assert.deepStrictEqual(seedNames(b), ['P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'Y', 'X', 'W', 'V']);
+t('BR-02 first round: 8 BYU v 9 Indiana (Fri Dec 18, 8 PM ET, ESPN, Provo), 6 Tennessee v 11 Iowa, 5 Texas v 12 Boise State, 7 Miami v 10 Texas Tech (Dec 19), higher seed hosts', () => {
+  const g = Object.fromEntries(build().firstRound.map((x) => [x.id, x]));
+  assert.deepStrictEqual(g['R1-8v9'].sides.map(nm), ['8BYU', '9Indiana']); assert.strictEqual(g['R1-8v9'].date, '2026-12-19T01:00Z'); assert.strictEqual(g['R1-8v9'].network, 'ESPN'); assert.strictEqual(g['R1-8v9'].city, 'Provo, UT');
+  assert.deepStrictEqual(g['R1-6v11'].sides.map(nm), ['6Tennessee', '11Iowa']); assert.strictEqual(g['R1-6v11'].network, 'ABC / ESPN'); assert.strictEqual(g['R1-6v11'].venue, 'Neyland Stadium');
+  assert.deepStrictEqual(g['R1-5v12'].sides.map(nm), ['5Texas', '12Boise State']); assert.strictEqual(g['R1-5v12'].date, '2026-12-19T20:30Z'); assert.strictEqual(g['R1-5v12'].network, 'TNT / TBS / truTV');
+  assert.deepStrictEqual(g['R1-7v10'].sides.map(nm), ['7Miami', '10Texas Tech']); assert.strictEqual(g['R1-7v10'].date, '2026-12-20T00:30Z');
+  assert.ok(Object.values(g).every((x) => x.sides[0].home && !x.sides[1].home && x.listed && x.state === 'pre'));
 });
-t('highest-ranked G6 team gets the bid (champion or not), only one', () => {
-  const rows = mk([['A', 'SEC'], ['B', 'Big Ten'], ['C', 'ACC'], ['D', 'Big 12'], ['G6a', 'Mountain West'], ['G6b', 'Sun Belt'], ['E', 'SEC'], ['F', 'SEC'], ['G', 'SEC'], ['H', 'SEC'], ['I', 'SEC'], ['J', 'SEC'], ['K', 'SEC']]);
-  const b = buildBracket(rows);
-  assert.strictEqual(b.topG6.short, 'G6a');
-  assert.strictEqual(b.seeds.filter((s) => s.type === 'g6').length, 1);
-  assert.ok(seedNames(b).includes('G6a')); assert.ok(seedNames(b).includes('J'));
+t('BR-03 quarterfinals: Peach 1 Georgia, Rose 4 Wake Forest, Cotton 3 Notre Dame, Fiesta 2 Utah, each v the winner of its first-round game; dates, times, TV', () => {
+  const q = Object.fromEntries(build().quarterfinals.map((x) => [x.id, x]));
+  assert.deepStrictEqual(q['QF-1'].sides.map(nm), ['1Georgia', 'Winner of BYU v Indiana']); assert.strictEqual(q['QF-1'].bowl, 'Peach Bowl'); assert.strictEqual(q['QF-1'].date, '2027-01-01T21:00Z'); assert.strictEqual(q['QF-1'].network, 'ABC / ESPN');
+  assert.deepStrictEqual(q['QF-4'].sides.map(nm), ['4Wake Forest', 'Winner of Texas v Boise State']); assert.strictEqual(q['QF-4'].bowl, 'Rose Bowl'); assert.strictEqual(q['QF-4'].date, '2027-01-02T01:00Z'); assert.strictEqual(q['QF-4'].network, 'ESPN');
+  assert.deepStrictEqual(q['QF-3'].sides.map(nm), ['3Notre Dame', 'Winner of Tennessee v Iowa']); assert.strictEqual(q['QF-3'].bowl, 'Cotton Bowl'); assert.strictEqual(q['QF-3'].date, '2027-01-01T17:00Z');
+  assert.deepStrictEqual(q['QF-2'].sides.map(nm), ['2Utah', 'Winner of Miami v Texas Tech']); assert.strictEqual(q['QF-2'].bowl, 'Fiesta Bowl'); assert.strictEqual(q['QF-2'].date, '2026-12-31T00:30Z'); assert.strictEqual(q['QF-2'].city, 'Glendale, AZ');
 });
-t('Notre Dame is automatic only inside the top 12', () => {
-  const base = [['A', 'SEC'], ['B', 'Big Ten'], ['C', 'ACC'], ['D', 'Big 12'], ['G6', 'MAC'], ['E', 'SEC'], ['F', 'SEC'], ['G', 'SEC'], ['H', 'SEC'], ['I', 'SEC'], ['J', 'SEC'], ['K', 'SEC']];
-  const inside = mk([...base.slice(0, 5), ['Notre Dame', 'Independents', '87'], ...base.slice(5), ['L', 'SEC']]);
-  assert.ok(seedNames(buildBracket(inside)).includes('Notre Dame'));
-  assert.strictEqual(buildBracket(inside).seeds.find((s) => s.short === 'Notre Dame').type, 'nd');
-  const outside = mk([...base, ['L', 'SEC'], ['Notre Dame', 'Independents', '87']]);
-  assert.ok(!seedNames(buildBracket(outside)).includes('Notre Dame'));
+t('BR-04 semifinals (Orange = Peach winner v Rose winner; Sugar = Fiesta winner v Cotton winner) and the Jan 25 title game at Allegiant Stadium', () => {
+  const b = build(); const [o, s] = b.semifinals;
+  assert.strictEqual(o.bowl, 'Orange Bowl'); assert.deepStrictEqual(o.sides.map(nm), ['Winner of Peach Bowl', 'Winner of Rose Bowl']); assert.deepStrictEqual(o.feeds, ['QF-1', 'QF-4']); assert.strictEqual(o.date, '2027-01-15T00:30Z');
+  assert.strictEqual(s.bowl, 'Sugar Bowl'); assert.deepStrictEqual(s.sides.map(nm), ['Winner of Fiesta Bowl', 'Winner of Cotton Bowl']); assert.deepStrictEqual(s.feeds, ['QF-2', 'QF-3']); assert.strictEqual(s.network, 'ABC / ESPN');
+  assert.deepStrictEqual(b.final.sides.map(nm), ['Winner of Orange Bowl', 'Winner of Sugar Bowl']); assert.strictEqual(b.final.venue, 'Allegiant Stadium'); assert.strictEqual(b.final.date, '2027-01-26T00:30Z');
+  assert.deepStrictEqual(b.counts, { games: 11, listed: 11, final: 0, live: 0 });
 });
-t('bracket structure: byes, pairings, hosts and semifinal sides', () => {
-  const b = buildBracket(mk(Array.from({ length: 25 }, (_, i) => [`T${i + 1}`, ['SEC', 'Big Ten', 'ACC', 'Big 12', 'MAC'][i % 5]])));
-  assert.deepStrictEqual(b.firstRound.map((g) => [g.home.seed, g.away.seed]), [[8, 9], [5, 12], [6, 11], [7, 10]]);
-  assert.deepStrictEqual(b.quarterfinals.map((q) => [q.top.seed, q.from]), [[1, 'R1-8v9'], [4, 'R1-5v12'], [3, 'R1-6v11'], [2, 'R1-7v10']]);
-  assert.deepStrictEqual(b.semifinals.map((s) => s.from), [['QF-1', 'QF-4'], ['QF-3', 'QF-2']]);
-  assert.strictEqual(b.out.length, 4);
+t('BR-05 tags: Boise State = Group of 6 auto bid, Notre Dame = auto bid; no one else is labeled (no guessed champions)', () => {
+  const b = build(); assert.deepStrictEqual(b.seeds.filter((s) => s.label).map((s) => [s.short, s.type]), [['Notre Dame', 'nd'], ['Boise State', 'g6']]);
+  const tm = teams.map((x) => x); assert.ok(tm.find((x) => x.id === '68'));
 });
-t('missing P4 champion is reported, not invented', () => {
-  const b = buildBracket(mk([['A', 'SEC'], ['B', 'Big Ten'], ['C', 'ACC']]));
-  assert.deepStrictEqual(b.missingChampions, ['Big 12']);
-  assert.ok(b.seeds.length <= 12);
+t('BR-06 the two ESPN sources agree on Selection Day; a disagreement is reported, not hidden', () => {
+  assert.deepStrictEqual(build().verified, { seedings: true, games: 11, agree: true, notes: [] });
+  const ev = clone(REAL.events); const g = ev.find((e) => /Fiesta/.test(JSON.stringify(e.competitions[0].notes))); g.competitions[0].competitors.find((c) => c.team.id === '254').team.id = '2633';
+  assert.strictEqual(build(ev).verified.agree, false);
 });
-t('Utah and BYU spotlight', () => {
-  const rows = mk([['Utah', 'Big 12', '254'], ['BYU', 'Big 12', '252'], ['X', 'SEC']]);
-  const b = buildBracket(rows);
-  assert.strictEqual(b.spotlight.Utah.seed, 1); assert.strictEqual(b.spotlight.Utah.label, 'Big 12 champion (proj.)');
-  assert.strictEqual(b.spotlight.BYU.type, undefined); assert.strictEqual(b.spotlight.BYU.inField, true);
+t('BR-07 no seedings but all 12 seeds on the games: field comes from the games; neither -> null ("not released")', () => {
+  const b = build(REAL.events, null); assert.ok(b && b.seeds.length === 12 && b.seeds[11].short === 'Boise State' && b.verified.seedings === false);
+  assert.strictEqual(BR.buildOfficial({ seedings: null, teams, events: [] }), null);
+  const pre = clone(REAL.events).map((e) => { e.competitions[0].competitors.forEach((c) => { c.team = { id: '-2', displayName: 'TBD' }; c.curatedRank = { current: 99 }; }); return e; });
+  assert.strictEqual(BR.buildOfficial({ seedings: null, teams, events: pre }), null);
 });
-t('CFP detection by type or name; AP is not CFP', () => {
-  assert.ok(isCfp({ type: 'cfp' })); assert.ok(isCfp({ name: 'College Football Playoff Rankings' }));
-  assert.ok(isCfp({ name: 'Playoff Committee Rankings' })); assert.ok(!isCfp({ type: 'ap', name: 'AP Top 25' }));
+t('BR-08 results flow through: a final first-round game puts its winner in the quarterfinal (even before ESPN lists the teams) and shows scores / Final', () => {
+  const ev = clone(REAL.events); const g = ev.find((e) => e.id === '401874295'); const c = g.competitions[0];
+  c.status = { type: { name: 'STATUS_FINAL', state: 'post', completed: true, detail: 'Final', shortDetail: 'Final' } };
+  c.competitors.find((x) => x.team.id === '252').score = '31'; c.competitors.find((x) => x.team.id === '84').score = '35'; c.competitors.find((x) => x.team.id === '84').winner = true; c.competitors.find((x) => x.team.id === '252').winner = false;
+  const b = build(ev); const r = b.firstRound[0];
+  assert.strictEqual(r.state, 'post'); assert.deepStrictEqual(r.sides.map((s) => [s.team.short, s.score, s.winner]), [['BYU', 31, false], ['Indiana', 35, true]]);
+  assert.deepStrictEqual(b.quarterfinals[0].sides.map(nm), ['1Georgia', '9Indiana']); assert.strictEqual(b.counts.final, 1);
+  assert.deepStrictEqual(b.semifinals[0].sides.map(nm), ['Winner of Peach Bowl', 'Winner of Rose Bowl']);
 });
-t('mock CFP payload (ESPN shape) becomes a 12-team bracket, ties keep feed order', () => {
-  const mock = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'mock-cfp.json'), 'utf8'));
-  assert.ok(isCfp(mock));
-  const teams = [{ id: '254', name: 'Utah Utes', short: 'Utah', conference: 'Big 12' }];
-  const rows = rowsFromEspnRanking(mock, teams);
-  assert.strictEqual(rows.length, 25); assert.strictEqual(rows[0].order, 1);
-  const b = buildBracket(rows);
-  assert.strictEqual(b.seeds.length, 12);
-  assert.ok(b.seeds.every((s, i) => s.seed === i + 1));
+t('BR-09 ESPN teams set in a later game are used as listed; live scores show; postponed/canceled are flagged and not "final"', () => {
+  const ev = clone(REAL.events); const g = ev.find((e) => e.id === '401874299'); const c = g.competitions[0];
+  const away = c.competitors.find((x) => x.homeAway === 'away'); away.team = clone(ev.find((e) => e.id === '401874298').competitions[0].competitors.find((x) => x.team.id === '2390').team); away.curatedRank = { current: 7 };
+  c.status = { type: { name: 'STATUS_IN_PROGRESS', state: 'in', completed: false, detail: '2nd Quarter', shortDetail: '2nd Qtr' } }; c.competitors.find((x) => x.team.id === '254').score = '14'; away.score = '10';
+  const b = build(ev); const q = b.quarterfinals.find((x) => x.id === 'QF-2');
+  assert.deepStrictEqual(q.sides.map(nm), ['2Utah', '7Miami']); assert.strictEqual(q.state, 'in'); assert.deepStrictEqual(q.sides.map((s) => s.score), [14, 10]); assert.strictEqual(b.counts.live, 1);
+  const ev2 = clone(REAL.events); ev2.find((e) => e.id === '401874297').competitions[0].status = { type: { name: 'STATUS_POSTPONED', state: 'pre', completed: false, detail: 'Postponed' } };
+  assert.strictEqual(build(ev2).firstRound.find((x) => x.id === 'R1-5v12').state, 'postponed');
 });
-t('legacy bracket (old app versions) keeps the old field names with the new seeds', () => {
-  const mkr = (i, conf, id) => ({ rank: i, team: `T${i}`, conference: conf, record: '1-0', info: { id, short: `T${i}`, name: `T${i}` } });
-  const jt = { ranks: Array.from({ length: 25 }, (_, i) => mkr(i + 1, ['SEC', 'Big Ten', 'ACC', 'Big 12', 'MAC'][i % 5], String(1000 + i))) };
-  const lb = legacyBracket(jt);
-  assert.strictEqual(lb.seeds.length, 12); assert.ok(lb.seeds[0].team && lb.seeds[0].info && 'champ' in lb.seeds[0]);
-  assert.deepStrictEqual(lb.quarterfinals.map((q) => q.from), ['R1-8v9', 'R1-5v12', 'R1-6v11', 'R1-7v10']);
-  assert.ok(lb.firstRound[0].site && lb.firstRound[0].home.team); assert.strictEqual(legacyBracket(null), null);
+t('BR-10 later rounds with ESPN teams set (semifinal / final) land on the right feeder side by seed', () => {
+  const ev = clone(REAL.events); const sf = ev.find((e) => e.id === '401874300'); const cs = sf.competitions[0].competitors; // Orange: Rose side first, Peach side second (order must not matter)
+  const mk = (src, c, seed) => { c.team = clone(ev.find((e) => e.id === src).competitions[0].competitors.find((x) => x.curatedRank.current === seed).team); c.curatedRank = { current: seed }; };
+  mk('401874342', cs[1], 1); mk('401874321', cs[0], 4);
+  const o = build(ev).semifinals[0]; assert.deepStrictEqual(o.sides.map(nm), ['1Georgia', '4Wake Forest']);
 });
+t('BR-11 Bowl Tracker CFP rows agree with the bracket: same opponent, bowl/round and TV for every team in the field', () => {
+  const b = build(); const slots = REAL.events.map(BW.slotOf);
+  const jt = { date: 'x', week: 1, title: 'x', ranks: b.seeds.map((s, i) => ({ rank: i + 1, team: s.short, record: s.record, conference: s.conference, info: { id: s.id, short: s.short, name: s.name } })) };
+  const p = BW.assemble({ jt, slots, fetchedAt: 'x' }); let checked = 0;
+  for (const g of [...b.firstRound, ...b.quarterfinals]) for (const side of g.sides) {
+    if (!side.team) continue; const row = p.rows.find((r) => r.info.id === side.team.id); const other = g.sides.find((x) => x !== side); const row_g = row.game;
+    assert.ok(!row_g.placeholder, side.team.short); if (g.round === 'R1') { assert.strictEqual(row_g.opp.id, other.team.id); assert.ok(/First Round/.test(row_g.bowl)); }
+    else if (side.team.seed <= 4) assert.ok(new RegExp(g.bowl.replace(' Bowl', '')).test(row_g.bowl)); checked++;
+    assert.strictEqual(row_g.network, g.network); assert.strictEqual(row_g.date, g.date);
+  }
+  assert.strictEqual(checked, 8 + 4);
+});
+t('BR-12 pure helpers: seedings detection ignores the committee Top 25; CFP date list ends on Selection Day', () => {
+  assert.strictEqual(BR.seedingsOf({ rankings: REAL.rankings }).name, 'College Football Playoff Seedings'); assert.strictEqual(BR.seedingsOf({ rankings: [committee] }), null);
+  assert.strictEqual(BR.CFP_SCHEDULE.dates.slice(-1)[0].date, '2026-12-06');
+});
+t('BR-13 module only exposes the official bracket (no JT / AP builders left)', () => { const k = Object.keys(BR); assert.ok(!k.includes('legacyBracket') && !k.includes('buildBracket') && !k.includes('rowsFromJt')); });
 console.log(`brackets.test.js: ${n} groups passed`);
