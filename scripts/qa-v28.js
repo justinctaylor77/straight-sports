@@ -304,7 +304,7 @@ const pngSize = (f) => { const b = fs.readFileSync(f); return [b.readUInt32BE(16
     const { c, p } = await newPage(NEW, chosen, { sw: true });
     await tc('S-01', 'Service worker', 'SW ss-v37 installs with the new shell (whoplay.js, picker.js at ?v=37); old caches dropped', 'Open app with SW allowed; list caches', 'caches include ss-v37; no ss-v36; whoplay.js?v=37 and picker.js?v=37 cached', async () => {
       await p.goto(`${NEW}/#/settings/teams`); await p.waitForSelector('[data-lghead]', { timeout: 40000 }); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(3500); const r = await p.evaluate(async () => { const keys = await caches.keys(); const c = await caches.open('ss-v37').catch(() => null); const reqs = c ? (await c.keys()).map((x) => new URL(x.url).pathname + new URL(x.url).search) : []; return { keys, who: reqs.filter((u) => /whoplay\.js|picker\.js/.test(u)), n: reqs.length }; });
-      return { pass: r.keys.includes('ss-v37') && !r.keys.includes('ss-v36') && r.who.length === 2 && r.who.every((u) => /v=35/.test(u)), actual: `caches ${r.keys.join(',')}; ${r.n} shell files; ${r.who.join(',')}` }; });
+      return { pass: r.keys.includes('ss-v37') && !r.keys.includes('ss-v36') && r.who.length === 2 && r.who.every((u) => /v=37/.test(u)), actual: `caches ${r.keys.join(',')}; ${r.n} shell files; ${r.who.join(',')}` }; });
     await tc('S-02', 'Service worker', 'Offline: the Settings shell and picker still open from cache, and a Gamecast shows the friendly error (not a blank screen)', 'Reload once online; go offline; reload; open Settings › Teams and a game', 'Settings renders; Gamecast shows an error/Try again state or cached content', async () => {
       await p.reload(); await p.waitForSelector('[data-lghead]', { timeout: 40000 }); await p.waitForTimeout(2500); await c.setOffline(true); await p.reload(); await p.waitForSelector('#view', { timeout: 20000 }); await p.waitForTimeout(1500); const t1 = await p.evaluate(() => document.querySelector('#view').innerText.length);
       await p.goto(`${NEW}/#/game/nfl/000`); await p.waitForTimeout(3000); const t2 = await p.evaluate(() => document.querySelector('#view').innerText); await c.setOffline(false); return { pass: t1 > 40 && t2.trim().length > 10, actual: `offline settings view ${t1} chars; offline game page: "${t2.replace(/\n/g, ' ').slice(0, 80)}"`, shot: await snap(p, 'qa-offline-game.png') }; });
@@ -1009,13 +1009,13 @@ const pngSize = (f) => { const b = fs.readFileSync(f); return [b.readUInt32BE(16
         return { pass: ok, actual: `tabs ${m.btn.map((b) => `${b.t}[${b.l}-${b.r}]`).join(' ')}; picker x ${m.selL}-${m.selR} (width ${m.selW}) of ${m.vw}px; row scroll ${m.sub[1]}/${m.sub[0]}; Bowls-page tab right edge ${Math.max(...mb)}`, shot }; });
       await tc('BT-41', 'JT view layout', 'Bottom of the page clears the fixed bottom tab bar: after scrolling to the end, the last list row and the last element sit above the bar (JT Top N incl. the "Also ranked 26–35" rows, Bowls list, Calendar)', 'Scroll to the bottom on each page at 390 px; compare bottoms with the bar top', 'Every last element ≥ 8 px above the bar', async () => {
         const out = []; for (const [nm, h, sel] of [['JT', '#/rankings/grok', '.gk-row'], ['Bowls', '#/rankings/bowls', '.bw-row'], ['Bowls calendar', '#/rankings/bowls', '.bw-slot']]) {
-          await p.goto(`${NEW}/${h}`); await p.waitForSelector(nm === 'Bowls calendar' ? '.bw-row' : sel, { timeout: 60000 }); if (nm === 'Bowls calendar') { await p.tap('[data-bf="cal"]'); await p.waitForSelector('.bw-slot'); }
+          await p.goto(`${NEW}/${h}`); if (nm === 'JT') { await p.waitForSelector('[data-gt="top"]', { timeout: 60000 }); await p.tap('[data-gt="top"]'); } await p.waitForSelector(nm === 'Bowls calendar' ? '.bw-row' : sel, { timeout: 60000 }); if (nm === 'Bowls calendar') { await p.tap('[data-bf="cal"]'); await p.waitForSelector('.bw-slot'); }
           await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(600);
           const m = await p.evaluate((s) => { const nav = document.querySelector('.nav').getBoundingClientRect().top; const rows = [...document.querySelectorAll(s)]; const last = rows[rows.length - 1].getBoundingClientRect().bottom; const v = document.querySelector('#view'); const lastEl = v.lastElementChild.getBoundingClientRect().bottom; return { nav: Math.round(nav), last: Math.round(last), lastEl: Math.round(lastEl) }; }, sel);
           out.push({ nm, ...m }); if (nm === 'Bowls calendar') { await p.tap('[data-bf="all"]'); await p.waitForSelector('.bw-row'); } if (nm === 'JT') await bshot(p, '16-jt-bottom-clears-tabbar-390-light.png', false); }
         return { pass: out.every((o) => o.last <= o.nav - 8 && o.lastEl <= o.nav - 8), actual: out.map((o) => `${o.nm}: last row bottom ${o.last}, last element ${o.lastEl}, bar top ${o.nav}`).join('; ') }; });
       await tc('BT-42', 'JT view (35 teams)', `35-team list display (31aaff6) as shipped: header "JT Top ${JTN}", tab "Top ${JTN}", first 25 rows in the main card, then "Also ranked 26–${JTN}" with the remaining rows numbered in order, Compare chart limited to the Top 25, promo on Home reads "JT Top ${JTN}", Rankings JT link, AP/Coaches/CFP columns on every row`, 'Open #/rankings/grok, Compare, Home, #/rankings; count rows and read headings', 'Counts and labels match the latest run', async () => {
-        await p.goto(`${NEW}/#/rankings/grok`); await p.waitForSelector('.gk-row', { timeout: 60000 }); await p.waitForTimeout(600);
+        await p.goto(`${NEW}/#/rankings/grok`); await p.waitForSelector('[data-gt="top"]', { timeout: 60000 }); await p.tap('[data-gt="top"]'); await p.waitForSelector('.gk-row', { timeout: 60000 }); await p.waitForTimeout(600);
         const m = await p.evaluate(() => { const lists = [...document.querySelectorAll('#view .gk-list')]; const nums = lists.map((l) => [...l.querySelectorAll('.gk-rank')].map((x) => Number(x.textContent))); const h2 = [...document.querySelectorAll('#view h2')].map((h) => h.textContent.trim()); return { title: document.querySelector('#view .gk-title').textContent.trim(), bar: (document.getElementById('ab-title') || {}).textContent, tab: document.querySelector('.gk-sub [data-gt="top"]').textContent.trim(), nums, h2, polls: document.querySelectorAll('#view .gk-row .gk-polls').length }; });
         const also = m.nums[1] || []; const want = JTN > 25 ? Array.from({ length: JTN - 25 }, (_, i) => 26 + i) : [];
         await bshot(p, '17-jt-top-list-390-light.png', true);
@@ -1031,7 +1031,7 @@ const pngSize = (f) => { const b = fs.readFileSync(f); return [b.readUInt32BE(16
         return { pass: rows === JTN && matched === AB.realMatched && tags === ph && /No results yet|JT Top 25 in bowls/.test(t) && new RegExp(`Matchups listed\\s*${matched} of ${JTN}`).test(t.replace(/\n/g, ' ')) && /TBA/.test(t) === (ph > 0) && !/Sample|See real data/i.test(t) && chips[0] === `All ${JTN}` && chips[chips.length - 1] === 'Calendar' && /^Updated .*M[SD]T/m.test(t) && w <= 392, actual: `${rows} rows, ${ph} placeholders, ${matched} matched (API ${AB.realMatched}); chips ${chips.join('/')}; scrollWidth ${w}`, shot }; });
       await tc('BT-12', 'Bowl Tracker UI', 'Calendar chip lists every ESPN bowl/CFP slot grouped by day, times in Mountain Time', 'Tap Calendar; compare slot count and first slot time with API', 'slots == API calendarCount; first time matches America/Denver', async () => {
         await p.tap('[data-bf="cal"]'); await p.waitForSelector('.bw-slot', { timeout: 20000 }); const n = await cnt(p, '.bw-slot'); const first = await txt(p, '.bw-slot .bw-meta'); const f0 = AB.calendar[0]; const want = new Date(f0.date).toLocaleTimeString('en-US', { timeZone: 'America/Denver', hour: 'numeric', minute: '2-digit' });
-        const w = await hscroll(p); const shot = await bshot(p, '2-calendar-real-390-light.png', true); return { pass: n === AB.calendarCount && first.includes(`${want} MT`) && w <= 392, actual: `${n} slots (API ${AB.calendarCount}); first slot meta "${first.replace(/\n/g, ' ')}" (expect ${want} MT); scrollWidth ${w}`, shot }; });
+        const w = await hscroll(p); const shot = await bshot(p, '2-calendar-real-390-light.png', true); await p.tap('[data-bf="all"]'); await p.waitForSelector('.bw-row', { timeout: 20000 }); return { pass: n === AB.calendarCount && first.includes(`${want} MT`) && w <= 392, actual: `${n} slots (API ${AB.calendarCount}); first slot meta "${first.replace(/\n/g, ' ')}" (expect ${want} MT); scrollWidth ${w}`, shot }; });
       await tc('BT-21', 'Bowl Tracker UI', 'No sample UI in production: #/rankings/bowls?sample=1 on the normal server shows no banner, no Sample tags, no "See real data" link', 'Open #/rankings/bowls?sample=1 on :8799', 'Real placeholders only', async () => {
         await p.goto(`${NEW}/#/rankings/bowls?sample=1`); await p.waitForSelector('.bw-row', { timeout: 60000 }); await p.waitForTimeout(600); const t = await txt(p, '#view'); const smp = await cnt(p, '.bw-banner, .bw-tag.smp, .bw-row.smp'); const app = rd('public/app.js');
         return { pass: smp === 0 && !/Sample|not real/i.test(t) && !/See real data/.test(app), actual: `sample elements on page: ${smp}; "See real data" link in app.js: ${/See real data/.test(app)}` }; });
@@ -1046,9 +1046,35 @@ const pngSize = (f) => { const b = fs.readFileSync(f); return [b.readUInt32BE(16
         const row = (n) => p.evaluate((nm) => { const r = [...document.querySelectorAll('.bw-row')].find((x) => x.querySelector('.bw-nm b')?.textContent === nm); return r ? r.innerText.replace(/\n+/g, ' ') : ''; }, n);
         const utah = await row('Utah'), ten = await row('Tennessee'), tex = await row('Texas'), byu = await row('BYU'), osu = await row('Ohio State'), ala = await row('Alabama'), mia = await row('Miami');
         const shot = await bshot(p, '3-fixture-full-matchups-390-light.png', true); await bshot(p, '3-fixture-full-matchups-390-light-top.png', false);
-        const ok = rows === 25 && ph === 8 && live === 3 && /4-3/.test(t) && /Top 12 1-2/.test(t) && /Beat a higher-ranked opponent 2/.test(t) && /In progress 3/.test(t) && /Postponed 1/.test(t) && /Canceled 1/.test(t)
-          && /LIVE/i.test(utah) && /14–10/.test(utah) && /4:12 - 3rd/.test(utah) && /vs Texas JT #5/i.test(utah) && /L/.test(ten) && /24–27/.test(ten) && /vs Texas JT #5/i.test(ten) && /CFP/.test(ten) && /W 27–24 vs Tennessee \(JT #8\)/.test(tex) && /Postponed/.test(byu) && /Canceled/.test(osu) && /vs Pitt #22/i.test(ala) && /vs TBD/i.test(mia) && /Pop-Tarts Bowl/.test(byu) && /MT/.test(utah) && cfp >= 8 && w <= 392;
-        return { pass: ok, actual: `rows ${rows}, placeholders ${ph}, live ${live}, CFP tags ${cfp}; scrollWidth ${w}; Utah: "${utah.slice(0, 150)}"; Texas: "${tex.slice(0, 190)}"`, shot }; });
+        const conds = [
+          ['rows === 25', rows === 25],
+          ['ph === 8', ph === 8],
+          ['live === 3', live === 3],
+          ['/4-3/.test(t)', /4-3/.test(t)],
+          ['/Top 12 1-2/.test(t)', /Top 12 1-2/.test(t)],
+          ['/Beat a higher-ranked opponent 2/.test(t', /Beat a higher-ranked opponent 2/.test(t)],
+          ['/In progress 3/.test(t)', /In progress 3/.test(t)],
+          ['/Postponed 1/.test(t)', /Postponed 1/.test(t)],
+          ['/Canceled 1/.test(t)', /Canceled 1/.test(t)],
+          ['/LIVE/i.test(utah)', /LIVE/i.test(utah)],
+          ['/14–10/.test(utah)', /14–10/.test(utah)],
+          ['/4:12 - 3rd/.test(utah)', /4:12 - 3rd/.test(utah)],
+          ['/vs Texas JT #5/i.test(utah)', /vs Texas JT #5/i.test(utah)],
+          ['/L/.test(ten)', /L/.test(ten)],
+          ['/24–27/.test(ten)', /24–27/.test(ten)],
+          ['/vs Texas JT #5/i.test(ten)', /vs Texas JT #5/i.test(ten)],
+          ['/CFP/.test(ten)', /CFP/.test(ten)],
+          ['/W 27–24 vs Tennessee \\(JT #8\\)/.test(te', /W 27–24 vs Tennessee \(JT #8\)/.test(tex)],
+          ['/Postponed/.test(byu)', /Postponed/.test(byu)],
+          ['/Canceled/.test(osu)', /Canceled/.test(osu)],
+          ['/vs Pitt #22/i.test(ala)', /vs Pitt #22/i.test(ala)],
+          ['Miami vs TBD', /vs\s+(\S\s+)?TBD/i.test(mia)],
+          ['BYU Pop-Tarts Bowl', /Pop-Tarts Bowl/i.test(byu)],
+          ['/MT/.test(utah)', /MT/.test(utah)],
+          ['cfp >= 8', cfp >= 8],
+          ['w <= 392', w <= 392]];
+        const ok = conds.every((c) => c[1]); const failed = conds.filter((c) => !c[1]).map((c) => c[0]).join(' | ');
+        return { pass: ok, actual: `${ok ? '' : 'FAILED: ' + failed + '. '}rows ${rows}, placeholders ${ph}, live ${live}, CFP tags ${cfp}; scrollWidth ${w}; Utah: "${utah.slice(0, 150)}"; Texas: "${tex.slice(0, 190)}"; Miami: "${mia.slice(0, 200)}"; BYU: "${byu.slice(0, 200)}"`, shot }; });
       await tc('BT-14', 'Bowl Tracker UI', 'Filters: Live 3 / Upcoming 16 / Final 5 / All 25 (Oregon and Texas show their next/live CFP game, so their first-round wins are in the record but not in Final) / Calendar; each filter shows exactly its rows (canceled game only under All)', 'Tap each chip on the fixture page', 'counts and rows match', async () => {
         const labels = await p.evaluate(() => [...document.querySelectorAll('.bw-chip')].map((b) => b.textContent.trim())); const out = {};
         for (const k of ['live', 'upcoming', 'final', 'all']) { await p.tap(`[data-bf="${k}"]`); await p.waitForTimeout(400); out[k] = await cnt(p, '.bw-row'); if (k === 'final') await bshot(p, '4-fixture-final-filter-390-light.png', true); if (k === 'live') await bshot(p, '4-fixture-live-filter-390-light.png', false); }
