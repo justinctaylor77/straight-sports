@@ -1008,7 +1008,7 @@ async function viewBowls(quick) {
       <p class="gk-about">Each ranked JT team’s bowl or CFP game: opponent, date, time and TV. Scores, finals and a running record fill in as the games are played.</p>
       <div class="gk-src"><span class="gk-tag grok">JT order</span><span class="gk-tag live">Games from ESPN</span>${d.anyLive ? '<span class="gk-tag live bw-livetag">Live now · refreshing</span>' : ''}</div></div>
     ${d.sample ? '<div class="card bw-banner" role="note"><b>Sample results for preview, not real.</b> These opponents, scores and bowls are made up to show how finals and the record look.</div>' : ''}
-    <div class="gk-sub"><div class="seg">${[['top', 'Top 25'], ['chart', 'Compare'], ['bracket', 'Bracket'], ['bowls', 'Bowls'], ['notes', 'Notes']].map(([k, n]) => `<button data-gt="${k}" class="${k === 'bowls' ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+    <div class="gk-sub"><div class="seg">${[['top', `Top ${d.rows.length}`], ['chart', 'Compare'], ['bracket', 'Bracket'], ['bowls', 'Bowls'], ['notes', 'Notes']].map(([k, n]) => `<button data-gt="${k}" class="${k === 'bowls' ? 'on' : ''}">${n}</button>`).join('')}</div></div>
     ${bwSummary(d)}
     <div class="bw-chips" role="tablist">${chips.map(([k, n]) => `<button class="bw-chip ${k === bwFilter ? 'on' : ''}" data-bf="${k}">${n}</button>`).join('')}</div>
     ${body}

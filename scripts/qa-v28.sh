@@ -15,10 +15,10 @@ env -u YOUTUBE_API_KEY PORT=8785 SYNC_PEPPER="$SYNC_TEST_PEPPER" SYNC_SCHEMA="$S
 env -u DATABASE_URL -u YOUTUBE_API_KEY PORT=8783 SYNC_PEPPER="$SYNC_TEST_PEPPER" NEON_DATABASE_URL="postgresql://u:p@127.0.0.1:9/x" SYNC_SCHEMA=sync_test_unreachable LISTS_NO_WRITE=1 node server/index.js >/tmp/srv-8783.log 2>&1 &
 env -u NEON_DATABASE_URL -u DATABASE_URL -u YOUTUBE_API_KEY $(HSMOCK 8770) PORT=8781 LISTS_NO_WRITE=1 node server/index.js >/tmp/srv-8781.log 2>&1 &
 env -u NEON_DATABASE_URL -u DATABASE_URL -u YOUTUBE_API_KEY $(HSMOCK 8772) PORT=8782 LISTS_NO_WRITE=1 node server/index.js >/tmp/srv-8782.log 2>&1 &
-# v1.8.0 Bowl Tracker: :8798 = BOWLS_FIXTURE pinned to the 25-team 2026-11-29 run via BOWLS_JT_DATE (a /tmp copy of the SYNTHETIC full-matchup fixture that the test edits to simulate live scores); :8795 = same fixture on the LATEST JT run (25 or 35 teams); :8797 = BOWLS_SAMPLE=1 dev flag (flagged sample results, screenshots only)
+# v1.8.0 Bowl Tracker: :8798 = BOWLS_FIXTURE pinned to the 25-team 2026-11-29 run via BOWLS_JT_DATE (a /tmp copy of the SYNTHETIC full-matchup fixture that the test edits to simulate live scores); :8793 = same fixture on the LATEST JT run (25 or 35 teams); :8797 = BOWLS_SAMPLE=1 dev flag (flagged sample results, screenshots only)
 cp tests/fixtures/bowls-espn-fixture.json /tmp/bowls-live.json
 env -u NEON_DATABASE_URL -u DATABASE_URL -u YOUTUBE_API_KEY PORT=8798 BOWLS_JT_DATE=2026-11-29 BOWLS_FIXTURE=/tmp/bowls-live.json LISTS_NO_WRITE=1 node server/index.js >/tmp/srv-8798.log 2>&1 &
-env -u NEON_DATABASE_URL -u DATABASE_URL -u YOUTUBE_API_KEY PORT=8795 BOWLS_FIXTURE=tests/fixtures/bowls-espn-fixture.json LISTS_NO_WRITE=1 node server/index.js >/tmp/srv-8795.log 2>&1 &
+env -u NEON_DATABASE_URL -u DATABASE_URL -u YOUTUBE_API_KEY PORT=8793 BOWLS_FIXTURE=tests/fixtures/bowls-espn-fixture.json LISTS_NO_WRITE=1 node server/index.js >/tmp/srv-8793.log 2>&1 &
 env -u NEON_DATABASE_URL -u DATABASE_URL -u YOUTUBE_API_KEY PORT=8797 BOWLS_SAMPLE=1 LISTS_NO_WRITE=1 node server/index.js >/tmp/srv-8797.log 2>&1 &
 sleep 7; node scripts/qa-v28.js; rc=$?
 pkill -f "scripts/mock-hsfb.js" 2>/dev/null

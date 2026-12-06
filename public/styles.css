@@ -95,7 +95,7 @@ body.scrolled .ab-title { opacity: 1; transform: none; }
 .ab-action { grid-column: 3; justify-self: end; }
 
 /* ---------- main column ---------- */
-main { padding: 0 16px calc(var(--nav-h) + 28px + var(--sab)); max-width: 1180px; margin: 0 auto; outline: none; container-type: inline-size; }
+main { padding: 0 16px calc(var(--nav-h) + 48px + var(--sab)); max-width: 1180px; margin: 0 auto; outline: none; container-type: inline-size; }
 .lt { padding: 2px 2px 4px; }
 .lt h1 { font-size: 32px; font-weight: 750; letter-spacing: -.02em; margin: 0; line-height: 1.15; }
 .lt .sub { margin: 4px 0 6px; }
@@ -1594,3 +1594,10 @@ tbody tr:first-child .sc-s { }
 .bw-sc { font-variant-numeric: tabular-nums; font-weight: 800; margin-left: 4px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bw-earlier b.w { color: #4ade80; } }
 :root[data-theme="dark"] .bw-earlier b.w { color: #4ade80; }
+
+/* v1.8.0: JT sub-tab row (Top N / Compare / Bracket / Bowls / Notes + week picker) fits at 390 px: the picker wraps under the tabs instead of being clipped, and the last rows clear the bottom tab bar */
+.gk-sub { flex-wrap: wrap; overflow: visible; row-gap: 8px; }
+.gk-sub .seg { flex: 0 1 auto; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.gk-sub .seg::-webkit-scrollbar { display: none; }
+@media (max-width: 480px) { .gk-sub .seg button { padding: 7px 8px; font-size: 13.5px; } .gk-sub #gdate { flex: 1 1 100%; width: 100%; } }
+.gk-also { margin-bottom: 20px; }

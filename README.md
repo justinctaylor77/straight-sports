@@ -120,9 +120,14 @@ Hub: `#/rankings/lists`. Per sport: `#/rankings/list/<sport>` (Top list) and `#/
 - Env: `LISTS_DATA_DIR` (snapshot dir), `LISTS_NO_WRITE=1` (don't write snapshots), `JT_LISTS_DIR`, `NCAA_API_BASE` (default `https://ncaa-api.henrygd.me`), `RTN_API_BASE` (Road to Nationals).
 - Tests: `npm test` runs all 8 suites; `scripts/qa-v18.sh` runs the browser QA (390px) and writes `qa-results.json` + `screenshots/v18/`; `node scripts/qa-report-v18.js <commit>` writes `QA-REPORT-bracket-buzzer.md`.
 
+## Bowl Tracker (v1.8.0, `#/rankings/bowls`)
+- `GET /api/bowls` returns one row per ranked JT team (25 or 35) with its ESPN postseason game (bowl/CFP name, date, TV, venue, opponent + rank, state `pre|in|post|postponed|canceled`, score, W/L), the record line (`summary`: W-L, Top 12, `beatHigher`, live/postponed/canceled counts) and the full ESPN `calendar`. Teams are matched to games by ESPN team id; a team ESPN has not listed yet is a placeholder. "Higher-ranked" = the opponent's JT rank if it is in the JT run, otherwise its ESPN poll rank.
+- Cache: 3 min, 10 s while a game is live / about to start. The page refetches every 10 s while a game is live (nothing otherwise) and on reopen.
+- Dev/QA env (never on Render): `BOWLS_SAMPLE=1` (honor `?sample=1`), `BOWLS_FIXTURE=<ESPN-shaped json>`, `BOWLS_JT_DATE=YYYY-MM-DD`, `BOWLS_ESPN_URL`. Tests: `node tests/bowls.test.js`; QA: `scripts/qa-v28.sh`, report `QA-REPORT-bowl-tracker-1.8.0.md`.
+
 ## Freshness (v1.7.2 "Fresh Start")
 - **Server** (`server/cache.js`): per-key TTL cache (scoreboards 8 s live / 60 s, team pages and schedules 5 min). If ESPN errors, the last good value is served for at most 30 min (`STALE_MAX_MS`), with `X-Stale: 1` / `X-Stale-Age` and a `stale-serve` log line; after that the request fails. Team schedule/team page calls log `sched <path> status=… events=… fetchedAt=… stale=…`.
-- **Service worker** (`public/sw.js`, ss-v35): `/api` is network-first; on a network error a saved copy ≤ 6 h old is returned flagged (`X-SW-Stale`, `X-SW-Saved-At`), otherwise 503 `{error:"offline"}`. `/api/sync` is never touched.
+- **Service worker** (`public/sw.js`, ss-v37): `/api` is network-first; on a network error a saved copy ≤ 6 h old is returned flagged (`X-SW-Stale`, `X-SW-Saved-At`), otherwise 503 `{error:"offline"}`. `/api/sync` is never touched.
 - **Client** (`public/app.js`): "Offline — showing saved data from <time>" banner for flagged responses; "Updated <time>" lines on Scores and team schedules; reopen refresh (`visibilitychange` after ≥ 20 s, `pageshow` persisted) on every screen except Settings; the live refresh also clears team/schedule entries.
 - QA: `scripts/qa-v27.sh` (full suite + FS-* cases), report `QA-REPORT-fresh-start-1.7.2.md`.
 
