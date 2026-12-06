@@ -1,19 +1,19 @@
-import { buildGroups, subGroups, leagueTeams, fullName } from './picker.js?v=35';
+import { buildGroups, subGroups, leagueTeams, fullName } from './picker.js?v=36';
 import { LEAGUE_MUTES, mutedSports, DEFAULTS, SPORTS, SPORT_IDS, allSportsFor, CORE, sportOfId, isAthleteId, loadSettings, saveSettings, migrate, onSettingsSaved, teamMatcher, buildMuteFilter, cluster, timeAgo, itemText, tokens, similar } from './lib.js';
 import { GROUPS as SPORT_GROUPS } from './catalog.js';
-import { renderGamecast, castTitle, castState, golfRow, tennisMatch, eventCard } from './gamecast.js?v=35';
+import { renderGamecast, castTitle, castState, golfRow, tennisMatch, eventCard } from './gamecast.js?v=36';
 import * as GA from './anim.js?v=18';
-import * as BPL from './bigplay.js?v=35';
-import { createSyncClient, formatCode, normalizeCode } from './sync.js?v=35';
+import * as BPL from './bigplay.js?v=36';
+import { createSyncClient, formatCode, normalizeCode } from './sync.js?v=36';
 import * as BD from './backdrop.js';
-import { scheduleSections, playerHero, playerTabs, playerBody } from './people.js?v=35';
+import { scheduleSections, playerHero, playerTabs, playerBody } from './people.js?v=36';
 import { applyTeamTheme, clearTeamTheme } from './teamtheme.js';
 import { watchButtons, PROVIDERS } from './watch.js';
-import { createLists, FEED as LIST_FEED } from './lists.js?v=35';
-import * as LOGOTONE from './logotone.js?v=35';
-import { search as fuzzySearch, scoreName } from './fuzzy.js?v=35';
-import * as HS from './hsfb.js?v=35';
-import { scorecardHTML } from './scorecard.js?v=35';
+import { createLists, FEED as LIST_FEED } from './lists.js?v=36';
+import * as LOGOTONE from './logotone.js?v=36';
+import { search as fuzzySearch, scoreName } from './fuzzy.js?v=36';
+import * as HS from './hsfb.js?v=36';
+import { scorecardHTML } from './scorecard.js?v=36';
 const LOGOS = LOGOTONE.install(document); // v1.5.0: measure each logo against the surface it sits on, outline the ones under 3:1
 
 // ---------------- state ----------------
@@ -762,13 +762,15 @@ const gName = (x) => (x && x.info ? x.info.short : x && x.team) || 'TBD';
 async function grokPromo() {
   try {
     const g = await api('/api/grok-top25', 10 * 60e3);
-    return `<a class="card gk-promo" href="#/rankings/grok"><div><div class="gk-kicker">Week ${esc(g.week)} · independent hybrid</div><div class="gk-title">JT Top 25</div><div class="faint small">${g.ranks.slice(0, 4).map((r) => `${r.rank}. ${esc(gName(r))}`).join(' · ')}</div></div><span class="go">View ›</span></a>
+    const n = g.ranks.length ? Math.max(...g.ranks.map((r) => r.rank)) : 25;
+    const kicker = /final/i.test(g.title || '') ? 'Final 2026 ranking · 60/40 hybrid' : `Week ${esc(g.week)} · independent hybrid`;
+    return `<a class="card gk-promo" href="#/rankings/grok"><div><div class="gk-kicker">${kicker}</div><div class="gk-title">JT Top ${n}</div><div class="faint small">${g.ranks.slice(0, 4).map((r) => `${r.rank}. ${esc(gName(r))}`).join(' · ')}</div></div><span class="go">View ›</span></a>
       <a class="card gk-promo" href="#/rankings/bracket"><div><div class="gk-kicker">12-team playoff</div><div class="gk-title">Playoff Bracket</div><div class="faint small">My bracket (JT) · AP projected · Official CFP</div></div><span class="go">View ›</span></a>`;
   } catch { return ''; }
 }
 function grokChart(g, lp) {
   const pos = (r) => `${((Math.min(r, 25) - 1) / 24) * 100}%`;
-  const rows = g.ranks.map((r) => {
+  const rows = g.ranks.filter((r) => r.rank <= 25).map((r) => {
     const ap = r.live?.ap; const co = r.live?.coaches; const prev = r.prev;
     const lo = Math.min(r.rank, ap || 26); const hi = Math.max(r.rank, ap || 26);
     const d = ap ? ap - r.rank : null;
@@ -904,13 +906,19 @@ async function viewGrok(quick) {
   let g; try { g = await api(`/api/grok-top25${grokDate ? `?date=${grokDate}` : ''}`, 10 * 60e3); } catch (e) { if (isStale(rn)) return; view.innerHTML = LT('JT Top 25') + errBox(e); return; }
   if (isStale(rn)) return;
   const lp = g.livePolls || {}; const my = myTeamIds();
+  const listSize = g.ranks.length ? Math.max(...g.ranks.map((r) => r.rank)) : 25;
+  setBar(`JT Top ${listSize}`, { back: '#/rankings' });
   const P = (n, v, cfp) => `<span>${n} <b>${v || (cfp && !lp.cfpReleased ? '—' : 'NR')}</b></span>`;
   const mv = (r) => r.move === 'new' ? '<span class="mv new">New</span>' : r.move == null ? '' : `<span class="mv ${r.move > 0 ? 'up' : r.move < 0 ? 'dn' : 'eq'}">${r.move ? (r.move > 0 ? '▲' + r.move : '▼' + -r.move) : '–'}</span>`;
+  const gkRow = (r) => `<a class="gk-row ${my.has(r.info?.id) ? 'mine' : ''}" href="${r.info ? `#/schedule/${esc(r.info.id)}` : '#/rankings/grok'}" style="--tc:#${esc(r.info?.color || '888')}"><span class="gk-rank">${r.rank}</span><img crossorigin="anonymous" src="${esc(gLogo(r.info))}" alt="" loading="lazy" />
+      <span class="gk-nm"><b>${esc(gName(r))}</b><span class="rec">${esc(r.record)} · ${esc(r.conference || '')}</span> ${mv(r)}<div class="gk-why">${esc(r.reason || '')}</div></span>
+      <span class="gk-polls">${P('AP', r.live?.ap)}${P('Coaches', r.live?.coaches)}${P('CFP', r.live?.cfp, true)}</span></a>`;
+  const topRanks = g.ranks.filter((r) => r.rank <= 25);
+  const alsoRanks = g.ranks.filter((r) => r.rank > 25);
   let body = '';
   if (grokTab === 'top') {
-    body = `<div class="card gk-list">${g.ranks.map((r) => `<a class="gk-row ${my.has(r.info?.id) ? 'mine' : ''}" href="${r.info ? `#/schedule/${esc(r.info.id)}` : '#/rankings/grok'}" style="--tc:#${esc(r.info?.color || '888')}"><span class="gk-rank">${r.rank}</span><img crossorigin="anonymous" src="${esc(gLogo(r.info))}" alt="" loading="lazy" />
-      <span class="gk-nm"><b>${esc(gName(r))}</b><span class="rec">${esc(r.record)} · ${esc(r.conference || '')}</span> ${mv(r)}<div class="gk-why">${esc(r.reason || '')}</div></span>
-      <span class="gk-polls">${P('AP', r.live?.ap)}${P('Coaches', r.live?.coaches)}${P('CFP', r.live?.cfp, true)}</span></a>`).join('')}</div>
+    body = `<div class="card gk-list">${topRanks.map(gkRow).join('')}</div>
+      ${alsoRanks.length ? `<h2>Also ranked 26–${listSize}</h2><div class="card gk-list gk-also">${alsoRanks.map(gkRow).join('')}</div>` : ''}
       ${g.justMissed?.length ? `<h2>Just missed</h2><p class="muted small">${g.justMissed.map((j) => j.info ? `<a href="#/team/${esc(j.info.id)}">${esc(j.info.short)}</a>` : esc(j.team)).join(' · ')}</p>` : ''}
       ${g.droppedOut?.length ? `<h2>Dropped out</h2><p class="muted small">${g.droppedOut.map((x) => esc(x.team || x)).join(' · ')}</p>` : ''}`;
   } else if (grokTab === 'chart') body = grokChart(g, lp);
@@ -922,11 +930,12 @@ async function viewGrok(quick) {
       ${(g.apTop5 || []).length ? `<h2>AP top 5 this week</h2><div class="card panel">${g.apTop5.map((a) => `<div class="rank-row"><span class="n">${a.rank}</span><img crossorigin="anonymous" src="${esc(gLogo(a.info))}" alt="" loading="lazy" /><span><b>${esc(gName(a))}</b></span></div>`).join('')}</div>` : ''}`;
   }
   const hist = (g.history || []).slice().reverse();
-  view.innerHTML = `<div class="card gk-hero"><div class="gk-kicker">Week ${esc(g.week)} · ${new Date(g.date + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</div><h1 class="gk-title">JT Top 25</h1>
+  const finalLabel = /final/i.test(g.title || '');
+  view.innerHTML = `<div class="card gk-hero"><div class="gk-kicker">${finalLabel ? 'Final 2026 ranking' : `Week ${esc(g.week)}`} · ${new Date(g.date + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</div><h1 class="gk-title">JT Top ${listSize}</h1>
       <p class="gk-about">${JT_ABOUT}</p>
       <a class="gk-how" href="#/rankings/grok/how">How it’s calculated <span aria-hidden="true">→</span></a>
       <div class="gk-src"><span class="gk-tag grok">JT order</span><span class="gk-tag live">Live AP · Coaches${lp.cfpReleased ? ' · CFP' : ''} from ESPN</span>${lp.cfpReleased ? '' : '<span class="gk-tag">CFP rankings: not released</span>'}</div></div>
-    <div class="gk-sub"><div class="seg">${[['top', 'Top 25'], ['chart', 'Compare'], ['bracket', 'Bracket'], ['notes', 'Notes']].map(([k, n]) => `<button data-gt="${k}" class="${k === grokTab ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="gk-sub"><div class="seg">${[['top', listSize === 25 ? 'Top 25' : `Top ${listSize}`], ['chart', 'Compare'], ['bracket', 'Bracket'], ['notes', 'Notes']].map(([k, n]) => `<button data-gt="${k}" class="${k === grokTab ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${hist.length > 1 ? `<select id="gdate" class="btn" aria-label="Week">${hist.map((d) => `<option value="${d}" ${d === g.date ? 'selected' : ''}>${d}</option>`).join('')}</select>` : ''}</div>
     ${body}
     <p class="faint small">JT order from your weekly automation (data/grok-top25). AP, Coaches and CFP numbers are pulled live from ESPN and never estimated.</p>`;
@@ -1624,7 +1633,7 @@ function openOnboarding(start = 0) {
       <div class="dots">${rep(STEPS, (i) => `<button class="dot" data-go="${i}" aria-label="Step ${i + 1}"></button>`)}</div>
       <button class="onb-link" data-nav="skip">Skip</button></div>
     <div class="onb-viewport"><div class="onb-track">
-      <section class="slide s-welcome"><div class="hero-logo mark"><img src="/icons/mark-192.png?v=35" alt="" /></div>
+      <section class="slide s-welcome"><div class="hero-logo mark"><img src="/icons/mark-192.png?v=36" alt="" /></div>
         <h1>Old School <b>Sports</b></h1><p class="pitch">Scores, Gamecast and headlines from many outlets for just the sports you pick — football, baseball, basketball, hockey, soccer, golf, tennis, MMA and racing — without the hot takes, ads, or leagues you didn’t ask for.</p>
         <ul class="feat"><li><span class="fi">🏈</span><div><b>Your teams and players first</b><small>Games, Gamecast, leaderboards and news for who you pick.</small></div></li>
           <li><span class="fi">📰</span><div><b>Many sources, side by side</b><small>See how different outlets cover the same story.</small></div></li>
